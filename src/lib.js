@@ -78,6 +78,12 @@ function testo(v, max = 200) {
   return t === '' ? null : t;
 }
 
+/** Indirizzo email in minuscolo, oppure null se non è scritto bene. */
+function email(v) {
+  const t = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return t.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t) ? t : null;
+}
+
 function intero(v) {
   if (v === undefined || v === null || v === '') return null;
   const n = Number(v);
@@ -123,5 +129,5 @@ module.exports = {
   parole, nomeCorrisponde, soloCifre,
   GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI, GIORNI, TIPI_CAMPO,
   oggi, piuGiorni, giorniTra, fmtData, fmtGiorno, eta, statoVisita,
-  testo, intero, data, ora, listaId,
+  testo, email, intero, data, ora, listaId,
 };

@@ -1,0 +1,19 @@
+<%- include('partials/testa') %>
+<section class="accesso">
+  <h1>Nuova password</h1>
+  <% if (!valido) { %>
+    <p class="errore" role="alert">Questo link non è più valido: forse è scaduto o è già stato usato.</p>
+    <p><a class="btn btn-largo" href="/password-dimenticata">Chiedi un nuovo link</a></p>
+  <% } else { %>
+    <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+    <form method="post" class="scheda modulo">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Nuova password <small>almeno 8 caratteri</small>
+        <input type="password" name="password" autocomplete="new-password" minlength="8" required autofocus></label>
+      <label>Ripeti la password
+        <input type="password" name="conferma" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn btn-primario btn-largo">Salva ed entra</button>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/coda') %>

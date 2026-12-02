@@ -4,7 +4,8 @@ const crypto = require('node:crypto');
 const multer = require('multer');
 const router = require('express').Router();
 const db = require('../db');
-const { testo, intero, data, statoVisita, oggi, TAGLIE, PAGAMENTI } = require('../lib');
+const { testo, intero, data, statoVisita, oggi, fmtData, TAGLIE, PAGAMENTI } = require('../lib');
+const { leggiCertificato } = require('../lettura-certificato');
 
 // I certificati stanno fuori dalla cartella pubblica: si scaricano solo
 // passando dal controllo dei permessi qui sotto.
@@ -174,23 +175,39 @@ router.post('/:id/certificato', (req, res, next) => {
   if (!puoAprireCertificato(req.user, g)) return next(nonTrovato());
   const torna = (messaggio) => { req.session.messaggio = messaggio; res.redirect(`/giocatori/${g.id}#certificato`); };
 
-  caricamento(req, res, (err) => {
-    if (!req.verificaCsrf()) return next(Object.assign(new Error('Sessione scaduta, ricarica la pagina e riprova.'), { status: 403 }));
-    if (err) return torna(err.code === 'LIMIT_FILE_SIZE' ? `File troppo grande: il massimo è ${MAX_MB} MB.` : 'Caricamento non riuscito, riprova.');
-    if (!req.file) return torna('Scegli un file da caricare.');
-    const tipo = tipoFile(req.file.buffer);
-    if (!tipo) return torna('Formato non accettato: carica un PDF oppure una foto (JPG o PNG).');
+  caricamento(req, res, async (err) => {
+    try {
+      if (!req.verificaCsrf()) return next(Object.assign(new Error('Sessione scaduta, ricarica la pagina e riprova.'), { status: 403 }));
+      if (err) return torna(err.code === 'LIMIT_FILE_SIZE' ? `File troppo grande: il massimo è ${MAX_MB} MB.` : 'Caricamento non riuscito, riprova.');
+      if (!req.file) return torna('Scegli un file da caricare.');
+      const tipo = tipoFile(req.file.buffer);
+      if (!tipo) return torna('Formato non accettato: carica un PDF oppure una foto (JPG o PNG).');
 
-    const nome = `${g.id}-${crypto.randomBytes(12).toString('hex')}.${tipo.est}`;
-    fs.writeFileSync(path.join(CARTELLA_CERTIFICATI, nome), req.file.buffer, { mode: 0o600 });
-    // Se lo carica un genitore, la segreteria deve controllarlo e aggiornare la scadenza.
-    db.prepare(`UPDATE giocatori SET certificato_file = ?, certificato_mime = ?, certificato_caricato_il = ?, certificato_da_verificare = ? WHERE id = ?`)
-      .run(nome, tipo.mime, oggi(), req.user.ruolo === 'admin' ? 0 : 1, g.id);
-    cancellaFile(g.certificato_file);
-    torna(req.user.ruolo === 'admin' ? 'Certificato caricato.' : 'Certificato caricato: la segreteria lo controlla e aggiorna la scadenza.');
+      // La data si legge da sola dal certificato: se non si legge, il file non viene salvato e va rifatto.
+      const lettura = await leggiCertificato(req.file.buffer, tipo.mime);
+      if (lettura.esito === 'da_rifare') {
+        return torna(`Certificato non caricato: ${lettura.motivo} ${tipo.mime === 'application/pdf' ? 'Carica un file più leggibile.' : 'Rifai la foto con buona luce, tutto il foglio inquadrato e la data ben a fuoco.'}`);
+      }
+
+      const nome = `${g.id}-${crypto.randomBytes(12).toString('hex')}.${tipo.est}`;
+      fs.writeFileSync(path.join(CARTELLA_CERTIFICATI, nome), req.file.buffer, { mode: 0o600 });
+      // Se lo carica un genitore, la segreteria dà comunque un'occhiata prima di considerarlo a posto.
+      const daVerificare = req.user.ruolo === 'admin' ? 0 : 1;
+      db.prepare(`UPDATE giocatori SET certificato_file = ?, certificato_mime = ?, certificato_caricato_il = ?, certificato_da_verificare = ? WHERE id = ?`)
+        .run(nome, tipo.mime, oggi(), daVerificare, g.id);
+      cancellaFile(g.certificato_file);
+
+      if (lettura.esito === 'letto') {
+        db.prepare('UPDATE giocatori SET scadenza_visita = ?, tipo_visita = COALESCE(?, tipo_visita) WHERE id = ?').run(lettura.scadenza, lettura.tipo, g.id);
+        const quando = lettura.rilascio ? `visita del ${fmtData(lettura.rilascio)}, ` : '';
+        return torna(`Certificato caricato: ${quando}valido fino al ${fmtData(lettura.scadenza)}.${daVerificare ? ' La segreteria fa un ultimo controllo.' : ' Controlla che la data sia giusta.'}`);
+      }
+      torna(req.user.ruolo === 'admin'
+        ? 'Certificato caricato. La data non è stata letta in automatico: inseriscila da “Modifica scheda”.'
+        : 'Certificato caricato: la segreteria lo controlla e aggiorna la scadenza.');
+    } catch (errore) { next(errore); }
   });
 });
-
 router.post('/:id/certificato/elimina', soloAdmin, (req, res, next) => {
   const g = db.prepare('SELECT id, certificato_file FROM giocatori WHERE id = ?').get(req.params.id);
   if (!g) return next(nonTrovato());

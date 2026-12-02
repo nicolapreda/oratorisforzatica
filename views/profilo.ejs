@@ -3,6 +3,9 @@
 <% if (user.cambio_password) { %>
   <p class="avviso avviso-ambra">Stai usando una password provvisoria: scegline una tua per continuare.</p>
 <% } %>
+<% if (!user.email) { %>
+  <p class="avviso avviso-ambra">Manca la tua email di recupero: inseriscila per continuare. Serve se un giorno dimentichi la password.</p>
+<% } %>
 <div class="colonne">
   <section class="scheda">
     <h2>Dati</h2>
@@ -13,7 +16,19 @@
       <div><dt>Email</dt><dd><%= user.email || '—' %></dd></div>
       <div><dt>Telefono</dt><dd><%= user.telefono || '—' %></dd></div>
     </dl>
-    <p class="tenue piccolo">Per correggere questi dati scrivi alla segreteria.</p>
+    <p class="tenue piccolo">Per correggere nome o telefono scrivi alla segreteria.</p>
+    <h3>Email di recupero</h3>
+    <% if (typeof erroreEmail !== 'undefined' && erroreEmail) { %><p class="errore" role="alert"><%= erroreEmail %></p><% } %>
+    <form method="post" action="/profilo/email" class="modulo">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label>Email
+        <input type="email" name="email" value="<%= user.email || '' %>" autocomplete="email" autocapitalize="none" maxlength="120" required>
+      </label>
+      <label>La tua password <small>per conferma</small>
+        <input type="password" name="attuale" autocomplete="current-password" required>
+      </label>
+      <button class="btn btn-primario">Salva email</button>
+    </form>
   </section>
   <section class="scheda">
     <h2>Cambia password</h2>

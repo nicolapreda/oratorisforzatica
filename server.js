@@ -104,7 +104,8 @@ app.use(require('./src/routes/accesso'));
 // Da qui in poi serve essere autenticati.
 app.use(richiedeLogin);
 app.use((req, res, next) => {
-  if (req.user.cambio_password && req.path !== '/profilo') return res.redirect('/profilo');
+  // Password provvisoria da cambiare ed email di recupero mancante: prima si sistema il profilo.
+  if ((req.user.cambio_password || !req.user.email) && !req.path.startsWith('/profilo')) return res.redirect('/profilo');
   next();
 });
 

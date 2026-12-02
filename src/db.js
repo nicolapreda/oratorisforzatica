@@ -83,6 +83,12 @@ CREATE TABLE IF NOT EXISTS sessioni (
   scade INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS recuperi_password (
+  token_hash TEXT PRIMARY KEY,
+  utente_id INTEGER NOT NULL REFERENCES utenti(id) ON DELETE CASCADE,
+  scade INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS campo_orari (
   id INTEGER PRIMARY KEY,
   campo TEXT NOT NULL,

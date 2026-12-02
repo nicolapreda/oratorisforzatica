@@ -1,7 +1,9 @@
 const router = require('express').Router();
+const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { testo, data, intero, parole, nomeCorrisponde, soloCifre } = require('../lib');
+const { testo, email, data, intero, parole, nomeCorrisponde, soloCifre } = require('../lib');
+const posta = require('../posta');
 const { richiedeLogin } = require('../permessi');
 
 // Freno ai tentativi di accesso: 10 errori in 15 minuti per indirizzo IP.
@@ -113,6 +115,8 @@ router.post('/attiva/allenatore', (req, res, next) => {
   const telefono = soloCifre(req.body.telefono);
   const errPassword = controllaPassword(req.body.password, req.body.conferma);
   if (parole(nomeCompleto).length < 2 || telefono.length < 8) return sbagliato('Compila nome, cognome e cellulare.', false);
+  const posta1 = email(req.body.email);
+  if (!posta1) return sbagliato('Inserisci un indirizzo email valido: serve per recuperare la password.', false);
   if (errPassword) return sbagliato(errPassword, false);
 
   const scelta = db.prepare('SELECT * FROM squadre WHERE id = ?').get(intero(req.body.squadra_id));
@@ -128,8 +132,8 @@ router.post('/attiva/allenatore', (req, res, next) => {
 
   const username = usernameLibero(nomeCompleto);
   const id = db.transaction(() => {
-    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, ruolo, cambio_password, auto_attivato)
-                                            VALUES (?, ?, ?, ?, 'allenatore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeCompleto, telefono);
+    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, email, ruolo, cambio_password, auto_attivato)
+                                            VALUES (?, ?, ?, ?, ?, 'allenatore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeCompleto, telefono, posta1);
     sue.forEach((sq) => db.prepare('INSERT INTO allenatori_squadre (utente_id, squadra_id) VALUES (?, ?)').run(lastInsertRowid, sq.id));
     return lastInsertRowid;
   })();
@@ -156,6 +160,8 @@ router.post('/attiva/genitore', (req, res, next) => {
   if (!soloUno && (parole(nomeSecondo).length < 2 || telefonoSecondo.length < 8)) {
     return sbagliato('Inserisci nome, cognome e cellulare anche del secondo genitore, oppure indica che c’è un solo genitore.', false);
   }
+  const posta1 = email(req.body.email);
+  if (!posta1) return sbagliato('Inserisci un indirizzo email valido: serve per recuperare la password.', false);
   if (errPassword) return sbagliato(errPassword, false);
 
   // Basta che uno dei due cellulari sia quello lasciato alla società.
@@ -176,8 +182,8 @@ router.post('/attiva/genitore', (req, res, next) => {
 
   const username = usernameLibero(nomeGenitore);
   const id = db.transaction(() => {
-    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, ruolo, cambio_password, auto_attivato)
-                                            VALUES (?, ?, ?, ?, 'genitore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeGenitore, telefono);
+    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, email, ruolo, cambio_password, auto_attivato)
+                                            VALUES (?, ?, ?, ?, ?, 'genitore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeGenitore, telefono, posta1);
     figli.forEach((g) => db.prepare('INSERT INTO genitori_giocatori (utente_id, giocatore_id) VALUES (?, ?)').run(lastInsertRowid, g.id));
     // I contatti di emergenza finiscono sulla scheda di ogni figlio: li vedono gli allenatori.
     figli.forEach((g) => db.prepare(`UPDATE giocatori SET genitore1_nome = ?, genitore1_telefono = ?, genitore2_nome = ?, genitore2_telefono = ? WHERE id = ?`)
@@ -188,6 +194,72 @@ router.post('/attiva/genitore', (req, res, next) => {
   entra(req, res, next, id, username);
 });
 
+// --- password dimenticata: link via email, valido un'ora ---
+
+const DURATA_LINK = 60 * 60 * 1000;
+const impronta = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+function recuperoValido(token) {
+  if (typeof token !== 'string' || token.length !== 64) return null;
+  const r = db.prepare('SELECT utente_id, scade FROM recuperi_password WHERE token_hash = ?').get(impronta(token));
+  return r && r.scade > Date.now() ? r : null;
+}
+
+router.get('/password-dimenticata', (req, res) => {
+  if (req.user) return res.redirect('/');
+  res.render('password-dimenticata', { titolo: 'Password dimenticata', inviata: false, errore: null, postaAttiva: posta.attiva });
+});
+
+router.post('/password-dimenticata', async (req, res, next) => {
+  try {
+    if (req.user) return res.redirect('/');
+    const mostra = (dati, status = 200) => res.status(status).render('password-dimenticata', { titolo: 'Password dimenticata', inviata: false, errore: null, postaAttiva: posta.attiva, ...dati });
+    if (!posta.attiva) return mostra({}, 503);
+    if (bloccato(req.ip)) return mostra({ errore: 'Troppi tentativi. Riprova tra qualche minuto.' }, 429);
+    registraErrore(req.ip); // ogni richiesta conta: niente raffiche di email
+
+    const scritto = testo(req.body.chi, 120) || '';
+    const utenti = scritto.includes('@')
+      ? db.prepare('SELECT id, username, nome, email FROM utenti WHERE email = ? COLLATE NOCASE').all(scritto)
+      : db.prepare('SELECT id, username, nome, email FROM utenti WHERE username IN (?, ?)').all(scritto, parole(scritto).join('.'));
+
+    db.prepare('DELETE FROM recuperi_password WHERE scade < ?').run(Date.now());
+    const base = (process.env.INDIRIZZO_SITO || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    for (const u of utenti.filter((x) => x.email)) {
+      const token = crypto.randomBytes(32).toString('hex');
+      db.prepare('DELETE FROM recuperi_password WHERE utente_id = ?').run(u.id);
+      db.prepare('INSERT INTO recuperi_password (token_hash, utente_id, scade) VALUES (?, ?, ?)').run(impronta(token), u.id, Date.now() + DURATA_LINK);
+      await posta.invia({
+        a: u.email,
+        oggetto: 'U.S.O. Sforzatica – nuova password',
+        testo: `Ciao ${u.nome},\n\nper scegliere una nuova password del gestionale apri questo link entro un'ora:\n\n${base}/reimposta/${token}\n\nIl tuo nome utente è: ${u.username}\n\nSe non hai chiesto tu il recupero, ignora questa email: la password resta quella di prima.\n\nU.S.O. Sforzatica`,
+      }).catch((err) => console.error('Invio email di recupero non riuscito:', err.message));
+    }
+    // Stessa risposta in ogni caso: non si rivela se un account esiste.
+    mostra({ inviata: true });
+  } catch (err) { next(err); }
+});
+
+router.get('/reimposta/:token', (req, res) => {
+  res.render('reimposta', { titolo: 'Nuova password', valido: Boolean(recuperoValido(req.params.token)), errore: null });
+});
+
+router.post('/reimposta/:token', (req, res) => {
+  const r = recuperoValido(req.params.token);
+  if (!r) return res.status(400).render('reimposta', { titolo: 'Nuova password', valido: false, errore: null });
+  const errore = controllaPassword(req.body.password, req.body.conferma);
+  if (errore) return res.status(400).render('reimposta', { titolo: 'Nuova password', valido: true, errore });
+
+  db.transaction(() => {
+    db.prepare('UPDATE utenti SET password_hash = ?, cambio_password = 0 WHERE id = ?').run(bcrypt.hashSync(req.body.password, 10), r.utente_id);
+    db.prepare('DELETE FROM recuperi_password WHERE utente_id = ?').run(r.utente_id);
+    // Chi era dentro con la vecchia password viene fatto uscire.
+    db.prepare("DELETE FROM sessioni WHERE json_extract(data, '$.utenteId') = ?").run(r.utente_id);
+  })();
+  req.session.messaggio = 'Password cambiata: ora puoi entrare.';
+  res.redirect('/login');
+});
+
 router.post('/logout', (req, res) => {
   req.session.destroy(() => {
     res.clearCookie('sid');
@@ -196,7 +268,19 @@ router.post('/logout', (req, res) => {
 });
 
 router.get('/profilo', richiedeLogin, (req, res) => {
-  res.render('profilo', { titolo: 'Il mio profilo', errore: null });
+  res.render('profilo', { titolo: 'Il mio profilo', errore: null, erroreEmail: null });
+});
+
+router.post('/profilo/email', richiedeLogin, (req, res) => {
+  const nuova = email(req.body.email);
+  const hash = db.prepare('SELECT password_hash FROM utenti WHERE id = ?').get(req.user.id).password_hash;
+  let errore = null;
+  if (!nuova) errore = 'Scrivi un indirizzo email valido.';
+  else if (!bcrypt.compareSync(String(req.body.attuale || ''), hash)) errore = 'La password non è corretta.';
+  if (errore) return res.status(400).render('profilo', { titolo: 'Il mio profilo', errore: null, erroreEmail: errore });
+  db.prepare('UPDATE utenti SET email = ? WHERE id = ?').run(nuova, req.user.id);
+  req.session.messaggio = 'Email di recupero salvata.';
+  res.redirect(req.user.cambio_password ? '/profilo' : '/');
 });
 
 router.post('/profilo', richiedeLogin, (req, res) => {
@@ -207,12 +291,12 @@ router.post('/profilo', richiedeLogin, (req, res) => {
   else if (String(nuova).length < 8) errore = 'La nuova password deve avere almeno 8 caratteri.';
   else if (nuova !== conferma) errore = 'Le due password nuove non coincidono.';
   else if (nuova === attuale) errore = 'Scegli una password diversa da quella attuale.';
-  if (errore) return res.status(400).render('profilo', { titolo: 'Il mio profilo', errore });
+  if (errore) return res.status(400).render('profilo', { titolo: 'Il mio profilo', errore, erroreEmail: null });
 
   db.prepare('UPDATE utenti SET password_hash = ?, cambio_password = 0 WHERE id = ?')
     .run(bcrypt.hashSync(String(nuova), 10), req.user.id);
   req.session.messaggio = 'Password aggiornata.';
-  res.redirect('/');
+  res.redirect(req.user.email ? '/' : '/profilo');
 });
 
 module.exports = router;

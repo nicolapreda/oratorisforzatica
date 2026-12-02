@@ -24,6 +24,8 @@
     </label>
     <label>Cellulare <small>quello che hai lasciato alla società</small>
       <input type="tel" name="telefono" value="<%= v.telefono || '' %>" autocomplete="tel" inputmode="tel" required></label>
+    <label>Email <small>serve per recuperare la password</small>
+      <input type="email" name="email" value="<%= v.email || '' %>" autocomplete="email" autocapitalize="none" maxlength="120" required></label>
     <label>Scegli una password <small>almeno 8 caratteri</small>
       <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
     <label>Ripeti la password <input type="password" name="conferma" autocomplete="new-password" minlength="8" required></label>
@@ -51,6 +53,8 @@
         </div>
         <label>Cellulare
           <input type="tel" name="telefono" value="<%= v.telefono || '' %>" autocomplete="tel" inputmode="tel" required></label>
+        <label>Email <small>serve per recuperare la password</small>
+          <input type="email" name="email" value="<%= v.email || '' %>" autocomplete="email" autocapitalize="none" maxlength="120" required></label>
       </div>
     </fieldset>
     <fieldset>
