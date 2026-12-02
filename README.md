@@ -1,4 +1,4 @@
-# Sforzatica Sport — gestionale
+# U.S.O. Sforzatica — gestionale sportivo
 
 Gestionale per la parte sportiva dell'oratorio: squadre, giocatori, visite mediche,
 calendario di allenamenti e partite, richieste di materiale.
@@ -9,7 +9,7 @@ Un solo accesso (nome utente + password); cosa si vede dipende dal ruolo:
 |---|---|---|
 | **Amministratore** | Tutto | Gestisce squadre, giocatori, utenti, calendario, richieste |
 | **Allenatore** | Solo le squadre assegnate | Consulta rosa e visite, gestisce il calendario, chiede materiale |
-| **Genitore** | Solo i propri figli | Vede visita, maglia, taglia, appuntamenti; chiede materiale |
+| **Genitore** | Solo i propri figli | Vede visita, maglia, taglia, appuntamenti; carica il certificato medico (PDF o foto); chiede materiale |
 
 Le regole dei permessi sono tutte in `src/permessi.js`.
 
@@ -44,7 +44,23 @@ location / {
 }
 ```
 
-Il database è un unico file, `data/gestionale.db`: è l'unica cosa di cui fare il backup.
+Per far passare i certificati caricati (fino a 8 MB) aggiungere nello stesso blocco `client_max_body_size 10m;`.
+
+Tutti i dati veri stanno nella cartella `data/` (database `gestionale.db` e certificati in `certificati/`):
+è l'unica cosa di cui fare il backup e **non va mai su git**, perché il repository è pubblico.
+
+## Importare le rose
+
+```bash
+node scripts/importa.js data/import/rose-2026-27.json
+```
+
+Il file JSON con i nominativi va copiato a mano sul server (non è nel repository).
+Lo script si può rilanciare: aggiorna chi esiste già senza toccare maglia, taglia e certificati.
+
+## Logo
+
+Mettere il logo della società in `public/logo.png`: compare da solo nel menu, nella pagina di accesso e come icona.
 
 ## Struttura
 

@@ -10,6 +10,15 @@
       <label>Nome <input name="nome" value="<%= giocatore.nome || '' %>" maxlength="60" required></label>
       <label>Cognome <input name="cognome" value="<%= giocatore.cognome || '' %>" maxlength="60" required></label>
       <label>Data di nascita <input type="date" name="data_nascita" value="<%= giocatore.data_nascita || '' %>"></label>
+      <label>Luogo di nascita <input name="luogo_nascita" value="<%= giocatore.luogo_nascita || '' %>" maxlength="80"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Recapiti</legend>
+    <div class="campi">
+      <label>Indirizzo <input name="indirizzo" value="<%= giocatore.indirizzo || '' %>" maxlength="120"></label>
+      <label>Comune di residenza <input name="residenza" value="<%= giocatore.residenza || '' %>" maxlength="80"></label>
+      <label>Cellulare <input type="tel" name="telefono" value="<%= giocatore.telefono || '' %>" maxlength="30"></label>
     </div>
   </fieldset>
   <fieldset>
@@ -30,7 +39,7 @@
       </label>
     </div>
   </fieldset>
-  <fieldset>
+  <fieldset id="visita">
     <legend>Visita medica</legend>
     <div class="campi">
       <label>Scadenza del certificato <input type="date" name="scadenza_visita" value="<%= giocatore.scadenza_visita || '' %>"></label>
@@ -38,6 +47,23 @@
         <select name="tipo_visita">
           <option value="">Non indicato</option>
           <% ['agonistica', 'non agonistica'].forEach((t) => { %><option <%= giocatore.tipo_visita === t ? 'selected' : '' %>><%= t %></option><% }) %>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <% if (giocatore.id && giocatore.certificato_da_verificare) { %>
+    <label class="scelta"><input type="checkbox" name="verificato" value="1" checked>
+      Ho controllato il <a href="/giocatori/<%= giocatore.id %>/certificato" target="_blank" rel="noopener">certificato caricato dalla famiglia</a> e la scadenza qui sopra è aggiornata</label>
+  <% } %>
+  <fieldset>
+    <legend>Iscrizione</legend>
+    <div class="campi">
+      <label>Pre-iscrizione (€) <input type="number" name="pre_iscrizione" value="<%= giocatore.pre_iscrizione ?? '' %>" min="0" max="5000"></label>
+      <label>Quota versata (€) <input type="number" name="quota" value="<%= giocatore.quota ?? '' %>" min="0" max="5000"></label>
+      <label>Pagamento
+        <select name="pagamento">
+          <option value="">Non indicato</option>
+          <% lib.PAGAMENTI.forEach((t) => { %><option <%= giocatore.pagamento === t ? 'selected' : '' %>><%= t %></option><% }) %>
         </select>
       </label>
     </div>

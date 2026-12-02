@@ -9,6 +9,7 @@ const db = require('./src/db');
 const lib = require('./src/lib');
 const { richiedeLogin } = require('./src/permessi');
 
+const haLogo = require('node:fs').existsSync(path.join(__dirname, 'public', 'logo.png'));
 const produzione = process.env.NODE_ENV === 'production';
 const SETTE_GIORNI = 7 * 24 * 60 * 60 * 1000;
 
@@ -75,16 +76,21 @@ app.use((req, res, next) => {
   res.locals.csrf = req.session.csrf;
   res.locals.percorso = req.path;
   res.locals.lib = lib;
+  res.locals.haLogo = haLogo;
   res.locals.messaggio = req.session.messaggio || null;
   delete req.session.messaggio;
 
   // Token anti-CSRF: ogni form lo include, ogni POST lo verifica.
-  if (req.method === 'POST') {
-    const inviato = Buffer.from(String(req.body._csrf || ''));
+  // L'unica eccezione è il caricamento del certificato: lì il form è multipart,
+  // il corpo viene letto dopo, e la rotta richiama da sé req.verificaCsrf().
+  req.verificaCsrf = () => {
+    const inviato = Buffer.from(String(req.body?._csrf || ''));
     const atteso = Buffer.from(req.session.csrf);
-    if (inviato.length !== atteso.length || !crypto.timingSafeEqual(inviato, atteso)) {
-      return next(Object.assign(new Error('Sessione scaduta, ricarica la pagina e riprova.'), { status: 403 }));
-    }
+    return inviato.length === atteso.length && crypto.timingSafeEqual(inviato, atteso);
+  };
+  const eCaricamento = /^\/giocatori\/\d+\/certificato$/.test(req.path) && req.is('multipart/form-data');
+  if (req.method === 'POST' && !eCaricamento && !req.verificaCsrf()) {
+    return next(Object.assign(new Error('Sessione scaduta, ricarica la pagina e riprova.'), { status: 403 }));
   }
 
   next();

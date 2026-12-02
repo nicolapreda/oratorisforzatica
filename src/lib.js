@@ -11,6 +11,7 @@ const STATI_RICHIESTA = {
   consegnata: 'Consegnata',
   rifiutata: 'Rifiutata',
 };
+const PAGAMENTI = ['Bonifico', 'Contanti'];
 const TIPI_EVENTO = { allenamento: 'Allenamento', partita: 'Partita', altro: 'Altro' };
 
 /** Data di oggi (YYYY-MM-DD) nel fuso italiano, a prescindere dal fuso del server. */
@@ -96,7 +97,7 @@ function listaId(v) {
 }
 
 module.exports = {
-  GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO,
+  GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI,
   oggi, piuGiorni, giorniTra, fmtData, fmtGiorno, eta, statoVisita,
   testo, intero, data, ora, listaId,
 };

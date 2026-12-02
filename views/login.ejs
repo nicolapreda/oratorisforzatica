@@ -1,6 +1,9 @@
 <%- include('partials/testa') %>
 <section class="accesso">
-  <p class="marchio marchio-grande">Sforzatica <span>Sport</span></p>
+  <p class="marchio marchio-grande">
+    <% if (haLogo) { %><img src="/logo.png" alt=""><% } %>
+    <span>U.S.O. Sforzatica<small>Gestionale sportivo</small></span>
+  </p>
   <h1>Accedi al gestionale</h1>
   <p class="tenue">Un solo accesso per segreteria, allenatori e famiglie.</p>
   <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>

@@ -44,7 +44,8 @@ router.get('/', (req, res) => {
   // Admin e allenatori: stessa pagina, dati limitati alle proprie squadre.
   const daSistemare = giocatori
     .filter((g) => g.visita.codice !== 'valida')
-    .sort((a, b) => (a.scadenza_visita || '') < (b.scadenza_visita || '') ? -1 : 1);
+    // prima le scadute da più tempo, poi quelle in scadenza, in fondo quelle mai registrate
+    .sort((a, b) => (a.scadenza_visita || '9999') < (b.scadenza_visita || '9999') ? -1 : 1);
 
   const fr = filtroGiocatori(user);
   const richieste = db.prepare(`
@@ -68,6 +69,7 @@ router.get('/', (req, res) => {
       richieste: richieste.length,
     },
     daSistemare,
+    daVerificare: user.ruolo === 'admin' ? giocatori.filter((g) => g.certificato_da_verificare) : [],
     richieste,
     eventi: prossimiEventi(user, 7),
   });

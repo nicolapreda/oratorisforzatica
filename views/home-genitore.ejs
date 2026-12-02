@@ -24,12 +24,13 @@
       </p>
     <% } %>
 
-    <dl class="dati">
-      <div><dt>Visita medica</dt><dd><%- include('partials/visita', { visita: g.visita }) %> <span class="tenue cifre"><%= lib.fmtData(g.scadenza_visita) %></span></dd></div>
-      <div><dt>Numero di maglia</dt><dd><%= g.numero_maglia ?? 'Non assegnato' %></dd></div>
-      <div><dt>Taglia</dt><dd><%= g.taglia || 'Non indicata' %></dd></div>
-      <div><dt>Richieste aperte</dt><dd><%= g.richiesteAperte %></dd></div>
-    </dl>
+    <% const colore = { valida: 'c-verde', in_scadenza: 'c-giallo', scaduta: 'c-rosso', mancante: 'c-grigio' }[g.visita.codice]; %>
+    <div class="tessere">
+      <div class="tessera <%= colore %>"><span>Visita medica</span><strong><%= g.visita.etichetta %></strong><small class="cifre"><%= g.scadenza_visita ? `${g.visita.codice === 'scaduta' ? 'dal' : 'fino al'} ${lib.fmtData(g.scadenza_visita)}` : 'da consegnare' %></small></div>
+      <div class="tessera c-viola"><span>Maglia</span><strong><%= g.numero_maglia ?? '–' %></strong><small><%= g.numero_maglia === null ? 'non assegnata' : 'numero' %></small></div>
+      <div class="tessera c-azzurro"><span>Taglia</span><strong><%= g.taglia || '–' %></strong><small><%= g.taglia ? 'divisa' : 'non indicata' %></small></div>
+      <div class="tessera c-arancio"><span>Richieste aperte</span><strong><%= g.richiesteAperte %></strong><small>materiale</small></div>
+    </div>
 
     <h3>Prossimi appuntamenti</h3>
     <% if (!g.eventi.length) { %>
@@ -39,8 +40,9 @@
     <% } %>
 
     <div class="azioni">
-      <a class="btn btn-primario" href="/giocatori/<%= g.id %>#richieste">Richiedi materiale</a>
-      <a class="btn" href="/giocatori/<%= g.id %>">Apri la scheda</a>
+      <a class="btn btn-primario" href="/giocatori/<%= g.id %>#certificato">Carica certificato</a>
+      <a class="btn" href="/giocatori/<%= g.id %>#richieste">Richiedi materiale</a>
+      <a class="btn btn-fantasma" href="/giocatori/<%= g.id %>">Scheda</a>
     </div>
   </article>
 <% }) %>

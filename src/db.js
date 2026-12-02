@@ -87,4 +87,23 @@ CREATE INDEX IF NOT EXISTS idx_giocatori_squadra ON giocatori(squadra_id);
 CREATE INDEX IF NOT EXISTS idx_allenamenti_data ON allenamenti(data);
 `);
 
+// Colonne aggiunte dopo la prima versione: si creano solo se mancano.
+const COLONNE_GIOCATORI = {
+  luogo_nascita: 'TEXT',
+  residenza: 'TEXT',
+  indirizzo: 'TEXT',
+  telefono: 'TEXT',
+  pre_iscrizione: 'INTEGER',
+  quota: 'INTEGER',
+  pagamento: 'TEXT',
+  certificato_file: 'TEXT',
+  certificato_mime: 'TEXT',
+  certificato_caricato_il: 'TEXT',
+  certificato_da_verificare: 'INTEGER NOT NULL DEFAULT 0',
+};
+const presenti = db.prepare('PRAGMA table_info(giocatori)').all().map((c) => c.name);
+for (const [nome, tipo] of Object.entries(COLONNE_GIOCATORI)) {
+  if (!presenti.includes(nome)) db.exec(`ALTER TABLE giocatori ADD COLUMN ${nome} ${tipo}`);
+}
+
 module.exports = db;

@@ -3,11 +3,15 @@
 <div class="numeri">
   <a class="numero" href="/squadre"><strong><%= numeri.squadre %></strong><span>Squadre</span></a>
   <a class="numero" href="/giocatori"><strong><%= numeri.giocatori %></strong><span>Giocatori</span></a>
-  <a class="numero <%= numeri.scadute ? 'numero-rosso' : '' %>" href="/giocatori?visita=da_sistemare"><strong><%= numeri.scadute %></strong><span>Visite scadute o mancanti</span></a>
-  <a class="numero <%= numeri.inScadenza ? 'numero-ambra' : '' %>" href="/giocatori?visita=da_sistemare"><strong><%= numeri.inScadenza %></strong><span>In scadenza entro <%= lib.GIORNI_PREAVVISO %> giorni</span></a>
+  <a class="numero" href="/giocatori?visita=da_sistemare"><strong><%= numeri.scadute %></strong><span>Visite scadute o mancanti</span></a>
+  <a class="numero" href="/giocatori?visita=da_sistemare"><strong><%= numeri.inScadenza %></strong><span>In scadenza entro <%= lib.GIORNI_PREAVVISO %> giorni</span></a>
   <a class="numero" href="/richieste?stato=in_attesa"><strong><%= numeri.richieste %></strong><span>Richieste in attesa</span></a>
 </div>
 
+<% if (daVerificare.length) { %>
+  <p class="avviso avviso-ambra"><strong>Certificati caricati dalle famiglie da controllare:</strong>
+    <% daVerificare.forEach((g, i) => { %><%= i ? ', ' : ' ' %><a href="/giocatori/<%= g.id %>#certificato"><%= g.nome %> <%= g.cognome %></a><% }) %>.</p>
+<% } %>
 <div class="colonne colonne-larga">
   <section class="scheda">
     <div class="testata"><h2>Visite mediche da sistemare</h2><a href="/giocatori?visita=da_sistemare">Vedi tutte</a></div>

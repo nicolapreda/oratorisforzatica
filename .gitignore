@@ -1,3 +1,5 @@
 node_modules/
-data/*.db*
 .env
+# Dati reali (database, certificati caricati, elenchi da importare): mai su git.
+data/*
+!data/.gitkeep

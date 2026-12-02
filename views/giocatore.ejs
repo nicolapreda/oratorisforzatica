@@ -27,6 +27,13 @@
       <div><dt>Numero di maglia</dt><dd><%= giocatore.numero_maglia ?? 'Non assegnato' %></dd></div>
       <div><dt>Taglia</dt><dd><%= giocatore.taglia || 'Non indicata' %></dd></div>
       <div><dt>Data di nascita</dt><dd class="cifre"><%= lib.fmtData(giocatore.data_nascita) %><% if (giocatore.data_nascita) { %> <span class="tenue">(<%= lib.eta(giocatore.data_nascita) %> anni)</span><% } %></dd></div>
+      <% if (giocatore.luogo_nascita) { %><div><dt>Nato a</dt><dd><%= giocatore.luogo_nascita %></dd></div><% } %>
+      <div><dt>Indirizzo</dt><dd><%= [giocatore.indirizzo, giocatore.residenza].filter(Boolean).join(', ') || '—' %></dd></div>
+      <div><dt>Telefono</dt><dd class="cifre"><% if (giocatore.telefono) { %><a href="tel:<%= giocatore.telefono %>"><%= giocatore.telefono %></a><% } else { %>—<% } %></dd></div>
+      <% if (user.ruolo !== 'allenatore') { %>
+        <div><dt>Pre-iscrizione</dt><dd class="cifre"><%= giocatore.pre_iscrizione === null ? '—' : `€ ${giocatore.pre_iscrizione}` %></dd></div>
+        <div><dt>Quota</dt><dd class="cifre"><%= giocatore.quota === null ? 'Non registrata' : `€ ${giocatore.quota}` %><%= giocatore.pagamento ? ` · ${giocatore.pagamento.toLowerCase()}` : '' %></dd></div>
+      <% } %>
     </dl>
     <% if (eStaff && giocatore.note) { %>
       <h3>Note interne</h3>
@@ -59,6 +66,37 @@
     <% } %>
   </div>
 </div>
+
+<section class="scheda" id="certificato" style="margin-bottom:1rem">
+  <h2>Certificato medico</h2>
+  <% if (giocatore.certificato_file) { %>
+    <div class="certificato">
+      <p><strong>Caricato il <span class="cifre"><%= lib.fmtData(giocatore.certificato_caricato_il) %></span></strong>
+        <% if (giocatore.certificato_da_verificare) { %><br><span class="tenue piccolo">In attesa del controllo della segreteria</span><% } %></p>
+      <div class="azioni">
+        <% if (puoAprireCertificato) { %><a class="btn btn-piccolo" href="/giocatori/<%= giocatore.id %>/certificato" target="_blank" rel="noopener">Apri il file</a><% } %>
+        <% if (user.ruolo === 'admin') { %>
+          <% if (giocatore.certificato_da_verificare) { %><a class="btn btn-piccolo btn-primario" href="/giocatori/<%= giocatore.id %>/modifica#visita">Controlla e aggiorna scadenza</a><% } %>
+          <form method="post" action="/giocatori/<%= giocatore.id %>/certificato/elimina" onsubmit="return confirm('Eliminare il file del certificato?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-piccolo btn-fantasma">Elimina</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  <% } else { %>
+    <p class="tenue">Nessun certificato caricato.</p>
+  <% } %>
+  <% if (puoAprireCertificato) { %>
+    <form method="post" action="/giocatori/<%= giocatore.id %>/certificato" enctype="multipart/form-data" class="modulo modulo-riga">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <label class="cresce"><%= giocatore.certificato_file ? 'Sostituisci con un nuovo file' : 'Carica il certificato' %> <small>PDF oppure foto dalla galleria (JPG o PNG), massimo <%= maxMb %> MB</small>
+        <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required>
+      </label>
+      <button class="btn btn-primario">Carica</button>
+    </form>
+  <% } %>
+</section>
 
 <section class="scheda" id="richieste">
   <h2>Materiale</h2>

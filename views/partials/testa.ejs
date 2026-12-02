@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title><%= titolo %> · Sforzatica Sport</title>
+  <meta name="theme-color" content="#0c0f15">
+  <title><%= titolo %> · U.S.O. Sforzatica</title>
+  <% if (haLogo) { %><link rel="icon" href="/logo.png"><% } %>
   <link rel="stylesheet" href="/stile.css">
 </head>
 <body>
@@ -16,21 +18,24 @@
   }[user.ruolo];
   const attiva = (href) => href === '/' ? percorso === '/' : percorso.startsWith(href);
 %>
-<header class="barra">
-  <div class="barra-interno">
-    <a class="marchio" href="/">Sforzatica <span>Sport</span></a>
-    <nav class="menu" aria-label="Sezioni">
-      <% voci.forEach(([href, nome]) => { %>
-        <a href="<%= href %>" <%- attiva(href) ? 'aria-current="page"' : '' %>><%= nome %></a>
-      <% }) %>
-    </nav>
-    <div class="chi">
-      <a href="/profilo" class="chi-nome"><%= user.nome %><small><%= lib.RUOLI[user.ruolo] %></small></a>
-      <form method="post" action="/logout">
-        <input type="hidden" name="_csrf" value="<%= csrf %>">
-        <button class="btn btn-piccolo">Esci</button>
-      </form>
-    </div>
+<div class="app">
+<header class="lato">
+  <a class="marchio" href="/">
+    <% if (haLogo) { %><img src="/logo.png" alt=""><% } %>
+    <span>U.S.O. Sforzatica<small>Gestionale sportivo</small></span>
+  </a>
+  <nav class="menu" aria-label="Sezioni">
+    <span class="menu-titolo">Sezioni</span>
+    <% voci.forEach(([href, nome]) => { %>
+      <a href="<%= href %>" <%- attiva(href) ? 'aria-current="page"' : '' %>><%= nome %></a>
+    <% }) %>
+  </nav>
+  <div class="chi">
+    <a href="/profilo" class="chi-nome"><%= user.nome %><small><%= lib.RUOLI[user.ruolo] %></small></a>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-piccolo">Esci</button>
+    </form>
   </div>
 </header>
 <% } %>
