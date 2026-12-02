@@ -283,3 +283,11 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
   .orario td::before { content: attr(data-campo); display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin-top: .5rem; }
   .libero { padding: .2rem 0; }
 }
+
+/* --- contatti di emergenza --- */
+.emergenza { margin-bottom: 1rem; border-color: rgba(255, 138, 115, .45); }
+.emergenza-numeri { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.chiama { display: grid; grid-template-columns: 1fr auto; gap: .1rem .8rem; align-items: center; padding: .8rem 1rem; border-radius: 16px; background: var(--rosso); color: var(--scuro); text-decoration: none; }
+.chiama span { font-size: .85rem; font-weight: 600; }
+.chiama strong { grid-column: 1; font-size: 1.35rem; letter-spacing: -0.01em; }
+.chiama em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 700; padding: .5rem .9rem; border-radius: 12px; background: var(--scuro); color: #fff; }

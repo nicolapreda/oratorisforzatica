@@ -57,6 +57,10 @@ function leggiForm(body) {
     residenza: testo(body.residenza, 80),
     indirizzo: testo(body.indirizzo, 120),
     telefono: testo(body.telefono, 30),
+    genitore1_nome: testo(body.genitore1_nome, 120),
+    genitore1_telefono: testo(body.genitore1_telefono, 30),
+    genitore2_nome: testo(body.genitore2_nome, 120),
+    genitore2_telefono: testo(body.genitore2_telefono, 30),
     pre_iscrizione: intero(body.pre_iscrizione),
     quota: intero(body.quota),
     pagamento: PAGAMENTI.includes(body.pagamento) ? body.pagamento : null,
@@ -113,9 +117,11 @@ router.post('/nuovo', soloAdmin, (req, res) => {
   if (errore) return res.status(400).render('giocatore-form', { titolo: 'Nuovo giocatore', giocatore: g, squadre: tutteLeSquadre(), errore });
   const { lastInsertRowid } = db.prepare(`
     INSERT INTO giocatori (nome, cognome, data_nascita, squadra_id, numero_maglia, taglia, scadenza_visita, tipo_visita, note,
-      luogo_nascita, residenza, indirizzo, telefono, pre_iscrizione, quota, pagamento)
+      luogo_nascita, residenza, indirizzo, telefono, pre_iscrizione, quota, pagamento,
+      genitore1_nome, genitore1_telefono, genitore2_nome, genitore2_telefono)
     VALUES (@nome, @cognome, @data_nascita, @squadra_id, @numero_maglia, @taglia, @scadenza_visita, @tipo_visita, @note,
-      @luogo_nascita, @residenza, @indirizzo, @telefono, @pre_iscrizione, @quota, @pagamento)
+      @luogo_nascita, @residenza, @indirizzo, @telefono, @pre_iscrizione, @quota, @pagamento,
+      @genitore1_nome, @genitore1_telefono, @genitore2_nome, @genitore2_telefono)
   `).run(g);
   req.session.messaggio = 'Giocatore aggiunto.';
   res.redirect(`/giocatori/${lastInsertRowid}`);
@@ -213,6 +219,8 @@ router.post('/:id/modifica', soloAdmin, (req, res, next) => {
     UPDATE giocatori SET nome=@nome, cognome=@cognome, data_nascita=@data_nascita, squadra_id=@squadra_id,
       numero_maglia=@numero_maglia, taglia=@taglia, scadenza_visita=@scadenza_visita, tipo_visita=@tipo_visita, note=@note,
       luogo_nascita=@luogo_nascita, residenza=@residenza, indirizzo=@indirizzo, telefono=@telefono,
+      genitore1_nome=@genitore1_nome, genitore1_telefono=@genitore1_telefono,
+      genitore2_nome=@genitore2_nome, genitore2_telefono=@genitore2_telefono,
       pre_iscrizione=@pre_iscrizione, quota=@quota, pagamento=@pagamento,
       certificato_da_verificare = CASE WHEN @verificato = 1 THEN 0 ELSE certificato_da_verificare END
     WHERE id=@id

@@ -112,6 +112,10 @@ const COLONNE_GIOCATORI = {
   certificato_mime: 'TEXT',
   certificato_caricato_il: 'TEXT',
   certificato_da_verificare: 'INTEGER NOT NULL DEFAULT 0',
+  genitore1_nome: 'TEXT',
+  genitore1_telefono: 'TEXT',
+  genitore2_nome: 'TEXT',
+  genitore2_telefono: 'TEXT',
 };
 const COLONNE_SQUADRE = {
   responsabile: 'TEXT',

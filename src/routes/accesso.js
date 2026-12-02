@@ -148,16 +148,26 @@ router.post('/attiva/genitore', (req, res, next) => {
   const telefono = soloCifre(req.body.telefono);
   const errPassword = controllaPassword(req.body.password, req.body.conferma);
   if (parole(figlio).length < 2 || !nascita || parole(nomeGenitore).length < 2 || telefono.length < 8) return sbagliato('Compila tutti i campi.', false);
+
+  // Secondo genitore: obbligatorio, a meno che la famiglia dichiari che ce n'è uno solo.
+  const soloUno = req.body.solo_uno === '1';
+  const nomeSecondo = soloUno ? null : maiuscole([testo(req.body.nome2, 60), testo(req.body.cognome2, 60)].filter(Boolean).join(' '));
+  const telefonoSecondo = soloUno ? null : soloCifre(req.body.telefono2);
+  if (!soloUno && (parole(nomeSecondo).length < 2 || telefonoSecondo.length < 8)) {
+    return sbagliato('Inserisci nome, cognome e cellulare anche del secondo genitore, oppure indica che c’è un solo genitore.', false);
+  }
   if (errPassword) return sbagliato(errPassword, false);
 
+  // Basta che uno dei due cellulari sia quello lasciato alla società.
+  const numeri = [telefono, telefonoSecondo].filter(Boolean);
   const stessoNome = (g) => nomeCorrisponde(`${g.nome} ${g.cognome}`, figlio) && nomeCorrisponde(figlio, `${g.nome} ${g.cognome}`);
   const trovato = db.prepare('SELECT * FROM giocatori WHERE data_nascita = ?').all(nascita)
-    .find((g) => stessoNome(g) && soloCifre(g.telefono) === telefono);
+    .find((g) => stessoNome(g) && numeri.includes(soloCifre(g.telefono)));
   if (!trovato) return sbagliato();
 
   // Fratelli: stesso cognome e stesso cellulare registrato.
   const figli = db.prepare('SELECT id, cognome, telefono FROM giocatori').all()
-    .filter((g) => soloCifre(g.telefono) === telefono && parole(g.cognome).join(' ') === parole(trovato.cognome).join(' '));
+    .filter((g) => soloCifre(g.telefono) === soloCifre(trovato.telefono) && parole(g.cognome).join(' ') === parole(trovato.cognome).join(' '));
   const collegati = db.prepare(`SELECT u.nome FROM utenti u JOIN genitori_giocatori gg ON gg.utente_id = u.id WHERE gg.giocatore_id = ?`).all(trovato.id);
   if (collegati.some((u) => nomeCorrisponde(u.nome, nomeGenitore))) {
     return sbagliato('Hai già attivato il tuo account: torna alla pagina di accesso. Se hai dimenticato la password chiedi alla segreteria.', false);
@@ -169,6 +179,9 @@ router.post('/attiva/genitore', (req, res, next) => {
     const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, ruolo, cambio_password, auto_attivato)
                                             VALUES (?, ?, ?, ?, 'genitore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeGenitore, telefono);
     figli.forEach((g) => db.prepare('INSERT INTO genitori_giocatori (utente_id, giocatore_id) VALUES (?, ?)').run(lastInsertRowid, g.id));
+    // I contatti di emergenza finiscono sulla scheda di ogni figlio: li vedono gli allenatori.
+    figli.forEach((g) => db.prepare(`UPDATE giocatori SET genitore1_nome = ?, genitore1_telefono = ?, genitore2_nome = ?, genitore2_telefono = ? WHERE id = ?`)
+      .run(nomeGenitore, telefono, nomeSecondo, telefonoSecondo, g.id));
     return lastInsertRowid;
   })();
   tentativi.delete(req.ip);

@@ -18,6 +18,30 @@
   </p>
 <% } %>
 
+<%
+  const emergenza = [
+    [giocatore.genitore1_nome, giocatore.genitore1_telefono],
+    [giocatore.genitore2_nome, giocatore.genitore2_telefono],
+  ].filter(([, tel]) => tel);
+  if (!emergenza.length && giocatore.telefono) emergenza.push(['Numero lasciato all’iscrizione', giocatore.telefono]);
+%>
+<section class="scheda emergenza">
+  <h2>In caso di emergenza</h2>
+  <% if (!emergenza.length) { %>
+    <p class="tenue">Nessun numero registrato<%= user.ruolo === 'admin' ? ': aggiungilo da “Modifica scheda”.' : '.' %></p>
+  <% } else { %>
+    <div class="emergenza-numeri">
+      <% emergenza.forEach(([nome, tel]) => { %>
+        <a class="chiama" href="tel:<%= tel.replace(/[^\d+]/g, '') %>">
+          <span><%= nome || 'Genitore' %></span>
+          <strong class="cifre"><%= tel %></strong>
+          <em>Chiama</em>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
 <div class="colonne">
   <section class="scheda">
     <h2>Scheda</h2>

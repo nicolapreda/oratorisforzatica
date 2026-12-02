@@ -22,6 +22,15 @@
     </div>
   </fieldset>
   <fieldset>
+    <legend>Contatti di emergenza</legend>
+    <div class="campi campi-due">
+      <label>Primo genitore <input name="genitore1_nome" value="<%= giocatore.genitore1_nome || '' %>" maxlength="120"></label>
+      <label>Cellulare <input type="tel" name="genitore1_telefono" value="<%= giocatore.genitore1_telefono || '' %>" maxlength="30"></label>
+      <label>Secondo genitore <input name="genitore2_nome" value="<%= giocatore.genitore2_nome || '' %>" maxlength="120"></label>
+      <label>Cellulare <input type="tel" name="genitore2_telefono" value="<%= giocatore.genitore2_telefono || '' %>" maxlength="30"></label>
+    </div>
+  </fieldset>
+  <fieldset>
     <legend>Squadra e divisa</legend>
     <div class="campi">
       <label>Squadra

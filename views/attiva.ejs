@@ -43,19 +43,38 @@
       </div>
     </fieldset>
     <fieldset>
-      <legend>Tu</legend>
+      <legend>Tu (primo genitore)</legend>
       <div class="modulo">
         <div class="campi campi-due">
           <label>Nome <input name="nome" value="<%= v.nome || '' %>" autocomplete="given-name" required></label>
           <label>Cognome <input name="cognome" value="<%= v.cognome || '' %>" autocomplete="family-name" required></label>
         </div>
-        <label>Cellulare <small>quello indicato all’iscrizione</small>
+        <label>Cellulare
           <input type="tel" name="telefono" value="<%= v.telefono || '' %>" autocomplete="tel" inputmode="tel" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Secondo genitore</legend>
+      <div class="modulo">
+        <div class="campi campi-due">
+          <label>Nome <input name="nome2" value="<%= v.nome2 || '' %>" data-secondo required></label>
+          <label>Cognome <input name="cognome2" value="<%= v.cognome2 || '' %>" data-secondo required></label>
+        </div>
+        <label>Cellulare
+          <input type="tel" name="telefono2" value="<%= v.telefono2 || '' %>" inputmode="tel" data-secondo required></label>
+        <label class="scelta"><input type="checkbox" name="solo_uno" value="1" id="solo-uno" <%= v.solo_uno ? 'checked' : '' %>> C’è un solo genitore o tutore</label>
+      </div>
+    </fieldset>
+    <p class="tenue piccolo">I due numeri servono agli allenatori per chiamarvi subito se vostro figlio si fa male. Almeno uno dei due deve essere quello lasciato alla società all’iscrizione.</p>
+    <fieldset>
+      <legend>La tua password</legend>
+      <div class="modulo">
         <label>Scegli una password <small>almeno 8 caratteri</small>
           <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
         <label>Ripeti la password <input type="password" name="conferma" autocomplete="new-password" minlength="8" required></label>
       </div>
     </fieldset>
+    <script src="/attiva.js?v=<%= versione %>" defer></script>
     <button class="btn btn-primario btn-largo">Attiva ed entra</button>
   </form>
   <% } %>
