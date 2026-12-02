@@ -27,6 +27,12 @@ function piuGiorni(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 
+/** Scadenza del certificato: un anno meno un giorno dalla data in cui è stata fatta la visita. */
+function scadenzaDaVisita(dataVisita) {
+  if (!dataVisita) return null;
+  return piuGiorni(`${Number(dataVisita.slice(0, 4)) + 1}${dataVisita.slice(4)}`, -1);
+}
+
 function giorniTra(da, a) {
   return Math.round((Date.parse(a + 'T12:00:00Z') - Date.parse(da + 'T12:00:00Z')) / 86400000);
 }
@@ -128,6 +134,6 @@ function soloCifre(tel) {
 module.exports = {
   parole, nomeCorrisponde, soloCifre,
   GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI, GIORNI, TIPI_CAMPO,
-  oggi, piuGiorni, giorniTra, fmtData, fmtGiorno, eta, statoVisita,
+  oggi, piuGiorni, giorniTra, scadenzaDaVisita, fmtData, fmtGiorno, eta, statoVisita,
   testo, email, intero, data, ora, listaId,
 };

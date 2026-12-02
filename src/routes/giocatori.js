@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const multer = require('multer');
 const router = require('express').Router();
 const db = require('../db');
-const { testo, intero, data, statoVisita, oggi, fmtData, giorniTra, TAGLIE, PAGAMENTI } = require('../lib');
+const { testo, intero, data, statoVisita, oggi, fmtData, giorniTra, scadenzaDaVisita, TAGLIE, PAGAMENTI } = require('../lib');
 
 // I certificati stanno fuori dalla cartella pubblica: si scaricano solo
 // passando dal controllo dei permessi qui sotto.
@@ -182,13 +182,13 @@ router.post('/:id/certificato', (req, res, next) => {
       const tipo = tipoFile(req.file.buffer);
       if (!tipo) return torna('Formato non accettato: carica un PDF oppure una foto (JPG o PNG).');
 
-      // Chi carica il certificato scrive la data della visita: la scadenza è un anno dopo.
+      // Chi carica il certificato scrive la data della visita: la scadenza è un anno meno un giorno dopo.
       const visita = data(req.body.data_visita);
       const passati = visita ? giorniTra(visita, oggi()) : null;
-      if (!visita) return torna('Certificato non caricato: indica la data della visita scritta sul certificato.');
+      if (!visita) return torna('Certificato non caricato: indica la data in cui è stata fatta la visita.');
       if (passati < 0) return torna('Certificato non caricato: la data della visita non può essere nel futuro.');
       if (passati > 800) return torna('Certificato non caricato: la data della visita è troppo vecchia, controlla di averla scritta giusta.');
-      const scadenza = `${Number(visita.slice(0, 4)) + 1}${visita.slice(4) === '-02-29' ? '-02-28' : visita.slice(4)}`;
+      const scadenza = scadenzaDaVisita(visita);
 
       const nome = `${g.id}-${crypto.randomBytes(12).toString('hex')}.${tipo.est}`;
       fs.writeFileSync(path.join(CARTELLA_CERTIFICATI, nome), req.file.buffer, { mode: 0o600 });

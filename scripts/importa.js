@@ -7,18 +7,14 @@ try { process.loadEnvFile(); } catch { /* nessun .env */ }
 
 const fs = require('node:fs');
 const db = require('../src/db');
+const { scadenzaDaVisita } = require('../src/lib');
 
 const file = process.argv[2];
 if (!file) { console.error('Uso: node scripts/importa.js <file.json>'); process.exit(1); }
 const { squadre } = JSON.parse(fs.readFileSync(file, 'utf8'));
 
-/** Il foglio riporta la data della visita: il certificato vale un anno. */
-function scadenza(dataVisita) {
-  if (!dataVisita) return null;
-  const d = new Date(dataVisita + 'T12:00:00Z');
-  d.setUTCFullYear(d.getUTCFullYear() + 1);
-  return d.toISOString().slice(0, 10);
-}
+// Il foglio riporta la data della visita: la scadenza è un anno meno un giorno dopo.
+const scadenza = scadenzaDaVisita;
 
 const conteggio = { squadre: 0, nuovi: 0, aggiornati: 0 };
 const campi = ['data_nascita', 'luogo_nascita', 'residenza', 'indirizzo', 'telefono', 'pre_iscrizione', 'quota', 'pagamento', 'note', 'scadenza_visita'];
