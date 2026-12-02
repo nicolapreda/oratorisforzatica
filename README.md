@@ -24,27 +24,29 @@ npm run dev         # http://127.0.0.1:3000
 `npm run seed` (senza `:demo`) crea solo gli account amministratore.
 Al primo accesso ognuno deve scegliere la propria password.
 
-## Messa online (VPS, Node + nginx)
+## Messa online (VPS con nginx, dominio gratuito DuckDNS)
+
+1. Su duckdns.org creare il sottodominio `usosforzatica` e scriverci l'IP del VPS.
+2. Sul VPS (i percorsi sono quelli usati nei file della cartella `deploy/`):
 
 ```bash
-cp .env.example .env    # impostare SESSION_SECRET e NODE_ENV=production
+git clone https://github.com/nicolapreda/oratorisforzatica.git /var/www/oratorisforzatica
+cd /var/www/oratorisforzatica
 npm ci --omit=dev
-npm run seed
-npm start               # da tenere vivo con systemd o pm2
+cp .env.example .env        # PORT=3040, NODE_ENV=production, SESSION_SECRET casuale
+npm run seed                # crea gli admin e stampa la password provvisoria
+chown -R www-data:www-data data
+cp deploy/usosforzatica.service /etc/systemd/system/
+systemctl enable --now usosforzatica
+cp deploy/nginx.conf /etc/nginx/sites-available/usosforzatica
+ln -s /etc/nginx/sites-available/usosforzatica /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+certbot --nginx -d usosforzatica.duckdns.org
 ```
 
-nginx, dentro il `server {}` con HTTPS attivo (in produzione il cookie di sessione viaggia solo su HTTPS):
+In produzione il cookie di accesso viaggia solo su HTTPS: senza l'ultimo passo (certbot) non si riesce a entrare.
 
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $remote_addr;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-
-Per far passare i certificati caricati (fino a 8 MB) aggiungere nello stesso blocco `client_max_body_size 10m;`.
+Per aggiornare dopo una modifica: `git pull && npm ci --omit=dev && systemctl restart usosforzatica`.
 
 Tutti i dati veri stanno nella cartella `data/` (database `gestionale.db` e certificati in `certificati/`):
 è l'unica cosa di cui fare il backup e **non va mai su git**, perché il repository è pubblico.
