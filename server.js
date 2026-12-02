@@ -10,6 +10,8 @@ const lib = require('./src/lib');
 const { richiedeLogin } = require('./src/permessi');
 
 const haLogo = require('node:fs').existsSync(path.join(__dirname, 'public', 'logo.png'));
+// Cambia a ogni avvio: obbliga i browser a riscaricare stile e logo dopo un aggiornamento.
+const versione = Date.now().toString(36);
 const produzione = process.env.NODE_ENV === 'production';
 const SETTE_GIORNI = 7 * 24 * 60 * 60 * 1000;
 
@@ -77,6 +79,7 @@ app.use((req, res, next) => {
   res.locals.percorso = req.path;
   res.locals.lib = lib;
   res.locals.haLogo = haLogo;
+  res.locals.versione = versione;
   res.locals.messaggio = req.session.messaggio || null;
   delete req.session.messaggio;
 
