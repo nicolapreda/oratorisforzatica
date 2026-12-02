@@ -24,29 +24,24 @@ npm run dev         # http://127.0.0.1:3000
 `npm run seed` (senza `:demo`) crea solo gli account amministratore.
 Al primo accesso ognuno deve scegliere la propria password.
 
-## Messa online (VPS con nginx, dominio gratuito DuckDNS)
+## Messa online (VPS con Docker e Nginx Proxy Manager)
 
-1. Su duckdns.org creare il sottodominio `usosforzatica` e scriverci l'IP del VPS.
-2. Sul VPS (i percorsi sono quelli usati nei file della cartella `deploy/`):
+Il gestionale gira in un container, come gli altri siti del server.
 
 ```bash
-git clone https://github.com/nicolapreda/oratorisforzatica.git /var/www/oratorisforzatica
-cd /var/www/oratorisforzatica
-npm ci --omit=dev
-cp .env.example .env        # PORT=3040, NODE_ENV=production, SESSION_SECRET casuale
-npm run seed                # crea gli admin e stampa la password provvisoria
-chown -R www-data:www-data data
-cp deploy/usosforzatica.service /etc/systemd/system/
-systemctl enable --now usosforzatica
-cp deploy/nginx.conf /etc/nginx/sites-available/usosforzatica
-ln -s /etc/nginx/sites-available/usosforzatica /etc/nginx/sites-enabled/
-nginx -t && systemctl reload nginx
-certbot --nginx -d usosforzatica.duckdns.org
+git clone https://github.com/nicolapreda/oratorisforzatica.git /home/ubuntu/docker/web/usosforzatica
+cd /home/ubuntu/docker/web/usosforzatica
+echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env
+mkdir -p data
+sudo docker compose up -d --build
+sudo docker exec usosforzatica node scripts/seed.js   # crea gli admin, stampa la password provvisoria
 ```
 
-In produzione il cookie di accesso viaggia solo su HTTPS: senza l'ultimo passo (certbot) non si riesce a entrare.
+Poi in Nginx Proxy Manager aggiungere un Proxy Host: dominio `usosforzatica.duckdns.org`,
+Forward Hostname `usosforzatica`, Forward Port `3040`, certificato Let's Encrypt con "Force SSL".
+In produzione il cookie di accesso viaggia solo su HTTPS: senza certificato non si riesce a entrare.
 
-Per aggiornare dopo una modifica: `git pull && npm ci --omit=dev && systemctl restart usosforzatica`.
+Per aggiornare dopo una modifica: `git pull && sudo docker compose up -d --build`.
 
 Tutti i dati veri stanno nella cartella `data/` (database `gestionale.db` e certificati in `certificati/`):
 è l'unica cosa di cui fare il backup e **non va mai su git**, perché il repository è pubblico.
@@ -54,7 +49,7 @@ Tutti i dati veri stanno nella cartella `data/` (database `gestionale.db` e cert
 ## Importare le rose
 
 ```bash
-node scripts/importa.js data/import/rose-2026-27.json
+sudo docker exec usosforzatica node scripts/importa.js data/import/rose-2026-27.json
 ```
 
 Il file JSON con i nominativi va copiato a mano sul server (non è nel repository).

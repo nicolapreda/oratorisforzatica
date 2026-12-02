@@ -126,4 +126,6 @@ app.use((err, req, res, next) => {
 });
 
 const porta = Number(process.env.PORT) || 3000;
-app.listen(porta, '127.0.0.1', () => console.log(`Gestionale attivo su http://127.0.0.1:${porta}`));
+// In locale si ascolta solo su 127.0.0.1; nel container serve HOST=0.0.0.0.
+const host = process.env.HOST || '127.0.0.1';
+app.listen(porta, host, () => console.log(`Gestionale attivo su http://${host}:${porta}`));
