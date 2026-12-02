@@ -89,6 +89,14 @@ CREATE TABLE IF NOT EXISTS recuperi_password (
   scade INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS registro_assistente (
+  id INTEGER PRIMARY KEY,
+  quando TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  azione TEXT NOT NULL,
+  ip TEXT,
+  esito TEXT
+);
+
 CREATE TABLE IF NOT EXISTS campo_orari (
   id INTEGER PRIMARY KEY,
   campo TEXT NOT NULL,

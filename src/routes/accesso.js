@@ -299,4 +299,6 @@ router.post('/profilo', richiedeLogin, (req, res) => {
   res.redirect(req.user.email ? '/' : '/profilo');
 });
 
+router.sbloccaAccessi = () => tentativi.clear();
+
 module.exports = router;

@@ -47,6 +47,8 @@ app.set('trust proxy', 1); // dietro nginx
 app.disable('x-powered-by');
 
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: produzione ? '1h' : 0 }));
+// Accesso di servizio per la manutenzione: ha la sua chiave, non usa sessioni né cookie.
+app.use('/assistente', require('./src/routes/assistente'));
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
 app.use(session({
@@ -99,7 +101,9 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(require('./src/routes/accesso'));
+const accesso = require('./src/routes/accesso');
+app.locals.sbloccaAccessi = accesso.sbloccaAccessi;
+app.use(accesso);
 
 // Da qui in poi serve essere autenticati.
 app.use(richiedeLogin);
