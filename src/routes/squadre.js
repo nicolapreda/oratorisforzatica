@@ -11,7 +11,11 @@ function nonTrovata() {
 }
 
 function leggiForm(body) {
-  return { nome: testo(body.nome, 80), categoria: testo(body.categoria, 80), stagione: testo(body.stagione, 20) };
+  return {
+    nome: testo(body.nome, 80), categoria: testo(body.categoria, 80), stagione: testo(body.stagione, 20),
+    responsabile: testo(body.responsabile, 120), telefono_responsabile: testo(body.telefono_responsabile, 30),
+    aiutante: testo(body.aiutante, 120), orari: testo(body.orari, 600),
+  };
 }
 
 router.get('/', staff, (req, res) => {
@@ -36,7 +40,8 @@ router.get('/nuova', soloAdmin, (req, res) => {
 router.post('/nuova', soloAdmin, (req, res) => {
   const s = leggiForm(req.body);
   if (!s.nome) return res.status(400).render('squadra-form', { titolo: 'Nuova squadra', squadra: s, errore: 'Il nome è obbligatorio.' });
-  const { lastInsertRowid } = db.prepare('INSERT INTO squadre (nome, categoria, stagione) VALUES (?, ?, ?)').run(s.nome, s.categoria, s.stagione);
+  const { lastInsertRowid } = db.prepare(`INSERT INTO squadre (nome, categoria, stagione, responsabile, telefono_responsabile, aiutante, orari)
+    VALUES (@nome, @categoria, @stagione, @responsabile, @telefono_responsabile, @aiutante, @orari)`).run(s);
   req.session.messaggio = 'Squadra creata.';
   res.redirect(`/squadre/${lastInsertRowid}`);
 });
@@ -70,7 +75,8 @@ router.post('/:id/modifica', soloAdmin, (req, res, next) => {
   if (!s.nome) {
     return res.status(400).render('squadra-form', { titolo: `Modifica ${squadra.nome}`, squadra: { ...s, id: squadra.id }, errore: 'Il nome è obbligatorio.' });
   }
-  db.prepare('UPDATE squadre SET nome = ?, categoria = ?, stagione = ? WHERE id = ?').run(s.nome, s.categoria, s.stagione, squadra.id);
+  db.prepare(`UPDATE squadre SET nome=@nome, categoria=@categoria, stagione=@stagione, responsabile=@responsabile,
+    telefono_responsabile=@telefono_responsabile, aiutante=@aiutante, orari=@orari WHERE id=@id`).run({ ...s, id: squadra.id });
   req.session.messaggio = 'Squadra aggiornata.';
   res.redirect(`/squadre/${squadra.id}`);
 });

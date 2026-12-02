@@ -9,6 +9,11 @@
     <input name="categoria" value="<%= squadra.categoria || '' %>" maxlength="80"></label>
   <label>Stagione <small>es. 2026/27</small>
     <input name="stagione" value="<%= squadra.stagione || '' %>" maxlength="20"></label>
+  <label>Responsabile <input name="responsabile" value="<%= squadra.responsabile || '' %>" maxlength="120"></label>
+  <label>Telefono del responsabile <input type="tel" name="telefono_responsabile" value="<%= squadra.telefono_responsabile || '' %>" maxlength="30"></label>
+  <label>Aiutante allenatore <input name="aiutante" value="<%= squadra.aiutante || '' %>" maxlength="120"></label>
+  <label>Orari settimanali <small>una riga per ogni allenamento o partita</small>
+    <textarea name="orari" rows="4" maxlength="600"><%= squadra.orari || '' %></textarea></label>
   <div class="azioni">
     <button class="btn btn-primario">Salva</button>
     <a class="btn" href="<%= squadra.id ? `/squadre/${squadra.id}` : '/squadre' %>">Annulla</a>

@@ -46,16 +46,28 @@
       <% } %>
     </section>
     <section class="scheda">
-      <h2>Allenatori</h2>
-      <% if (!allenatori.length) { %>
-        <p class="tenue">Nessun allenatore assegnato.</p>
-      <% } else { %>
+      <h2>Orari settimanali</h2>
+      <% if (squadra.orari) { %>
         <ul class="lista">
-          <% allenatori.forEach((a) => { %>
-            <li><div><strong><%= a.nome %></strong><span><%= [a.telefono, a.email].filter(Boolean).join(' · ') || 'Nessun contatto' %></span></div></li>
+          <% squadra.orari.split('\n').filter(Boolean).forEach((riga) => { const [cosa, ...resto] = riga.split(': '); %>
+            <li><div><strong><%= resto.length ? cosa : riga %></strong><% if (resto.length) { %><span><%= resto.join(': ') %></span><% } %></div></li>
           <% }) %>
         </ul>
+      <% } else { %>
+        <p class="tenue">Orari non ancora inseriti.</p>
       <% } %>
+    </section>
+    <section class="scheda">
+      <h2>Responsabili</h2>
+      <% if (!squadra.responsabile && !squadra.aiutante && !allenatori.length) { %>
+        <p class="tenue">Nessun responsabile indicato.</p>
+      <% } %>
+      <dl class="dati">
+        <% if (squadra.responsabile) { %><div><dt>Responsabile</dt><dd><%= squadra.responsabile %></dd></div><% } %>
+        <% if (squadra.telefono_responsabile) { %><div><dt>Telefono</dt><dd class="cifre"><a href="tel:<%= squadra.telefono_responsabile %>"><%= squadra.telefono_responsabile %></a></dd></div><% } %>
+        <% if (squadra.aiutante) { %><div><dt>Aiutante</dt><dd><%= squadra.aiutante %></dd></div><% } %>
+        <% allenatori.forEach((a) => { %><div><dt>Account allenatore</dt><dd><%= a.nome %></dd></div><% }) %>
+      </dl>
     </section>
   </div>
 </div>

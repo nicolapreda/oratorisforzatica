@@ -123,7 +123,8 @@ router.post('/nuovo', soloAdmin, (req, res) => {
 
 router.get('/:id', (req, res, next) => {
   const giocatore = db.prepare(`
-    SELECT g.*, s.nome AS squadra_nome FROM giocatori g
+    SELECT g.*, s.nome AS squadra_nome, s.orari AS squadra_orari, s.responsabile AS squadra_responsabile,
+      s.telefono_responsabile AS squadra_telefono FROM giocatori g
     LEFT JOIN squadre s ON s.id = g.squadra_id WHERE g.id = ?
   `).get(req.params.id);
   // 404 (non 403) anche quando esiste ma non è visibile: non si rivela che c'è.

@@ -18,7 +18,7 @@
         <div><dt>Giocatori</dt><dd><%= s.n_giocatori %></dd></div>
         <div><dt>Visite da sistemare</dt><dd class="<%= s.visiteDaSistemare ? 'rosso' : '' %>"><%= s.visiteDaSistemare %></dd></div>
       </dl>
-      <p class="tenue piccolo"><%= s.allenatori ? `Allenatori: ${s.allenatori}` : 'Nessun allenatore assegnato' %></p>
+      <p class="tenue piccolo"><%= s.responsabile ? `Responsabile: ${s.responsabile}` : 'Nessun responsabile indicato' %></p>
     </a>
   <% }) %>
 </div>

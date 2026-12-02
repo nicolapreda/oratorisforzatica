@@ -25,12 +25,18 @@ const campi = ['data_nascita', 'luogo_nascita', 'residenza', 'indirizzo', 'telef
 
 db.transaction(() => {
   for (const s of squadre) {
-    let squadra = db.prepare('SELECT id FROM squadre WHERE nome = ?').get(s.nome);
+    // `gia` = nome con cui la squadra era stata inserita in precedenza (serve per rinominarla).
+    let squadra = db.prepare('SELECT id FROM squadre WHERE nome = ?').get(s.nome)
+      || (s.gia && db.prepare('SELECT id FROM squadre WHERE nome = ?').get(s.gia));
     if (!squadra) {
-      squadra = { id: db.prepare('INSERT INTO squadre (nome, categoria, stagione) VALUES (?, ?, ?)').run(s.nome, s.categoria, s.stagione).lastInsertRowid };
+      squadra = { id: db.prepare('INSERT INTO squadre (nome) VALUES (?)').run(s.nome).lastInsertRowid };
       conteggio.squadre += 1;
     }
-    for (const g of s.giocatori) {
+    // Aggiorna solo i dati della squadra presenti nel file.
+    for (const c of ['nome', 'categoria', 'stagione', 'responsabile', 'telefono_responsabile', 'aiutante', 'orari']) {
+      if (c in s) db.prepare(`UPDATE squadre SET ${c} = ? WHERE id = ?`).run(s[c], squadra.id);
+    }
+    for (const g of s.giocatori || []) {
       const dati = { ...g, scadenza_visita: scadenza(g.data_visita), squadra_id: squadra.id };
       const esiste = db.prepare('SELECT id FROM giocatori WHERE nome = ? AND cognome = ? AND squadra_id = ?').get(g.nome, g.cognome, squadra.id);
       if (esiste) {

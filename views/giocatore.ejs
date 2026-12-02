@@ -49,6 +49,13 @@
       <% } else { %>
         <%- include('partials/eventi', { eventi, mostraSquadra: false, puoEliminare: false }) %>
       <% } %>
+      <% if (giocatore.squadra_orari) { %>
+        <h3>Orari settimanali</h3>
+        <p class="note"><%= giocatore.squadra_orari %></p>
+      <% } %>
+      <% if (giocatore.squadra_responsabile) { %>
+        <p class="tenue piccolo" style="margin-top:.75rem">Responsabile: <%= giocatore.squadra_responsabile %><% if (giocatore.squadra_telefono) { %> · <a href="tel:<%= giocatore.squadra_telefono %>"><%= giocatore.squadra_telefono %></a><% } %></p>
+      <% } %>
     </section>
     <% if (eStaff) { %>
       <section class="scheda">

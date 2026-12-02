@@ -101,9 +101,17 @@ const COLONNE_GIOCATORI = {
   certificato_caricato_il: 'TEXT',
   certificato_da_verificare: 'INTEGER NOT NULL DEFAULT 0',
 };
-const presenti = db.prepare('PRAGMA table_info(giocatori)').all().map((c) => c.name);
-for (const [nome, tipo] of Object.entries(COLONNE_GIOCATORI)) {
-  if (!presenti.includes(nome)) db.exec(`ALTER TABLE giocatori ADD COLUMN ${nome} ${tipo}`);
+const COLONNE_SQUADRE = {
+  responsabile: 'TEXT',
+  telefono_responsabile: 'TEXT',
+  aiutante: 'TEXT',
+  orari: 'TEXT',
+};
+for (const [tabella, colonne] of [['giocatori', COLONNE_GIOCATORI], ['squadre', COLONNE_SQUADRE]]) {
+  const presenti = db.prepare(`PRAGMA table_info(${tabella})`).all().map((c) => c.name);
+  for (const [nome, tipo] of Object.entries(colonne)) {
+    if (!presenti.includes(nome)) db.exec(`ALTER TABLE ${tabella} ADD COLUMN ${nome} ${tipo}`);
+  }
 }
 
 module.exports = db;
