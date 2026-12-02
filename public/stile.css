@@ -251,16 +251,35 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .accesso h1 { margin-bottom: .4rem; }
 .accesso .scheda { margin: 1.4rem 0 1rem; }
 
-/* --- campi --- */
-.campo-sezione { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin: 1.4rem 0 .6rem; }
-.campo h2 + .campo-sezione { margin-top: 0; }
-.campo-giorno { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
-.campo-nome-giorno { margin: .55rem 0 0; font-weight: 600; }
-.campo-nome-giorno small { display: block; font-weight: 400; color: var(--tenue); }
-.fasce { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
-.fascia { display: grid; grid-template-columns: 6.6rem 1fr auto; gap: .6rem; align-items: center; padding: .45rem .5rem .45rem .8rem; min-height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--azzurro); }
-.fascia-gara { border-left-color: var(--arancio); }
-.fascia-ora { font-variant-numeric: tabular-nums; color: var(--tenue); white-space: nowrap; }
+/* --- campi: tabella unica dell'occupazione --- */
+.orario { table-layout: fixed; min-width: 620px; }
+.orario thead th { font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--testo); font-weight: 700; padding-bottom: .8rem; }
+.orario th:first-child { width: 7.2rem; }
+.orario tbody th[scope=row] { font-size: .95rem; text-transform: none; letter-spacing: 0; color: var(--testo); vertical-align: top; padding-top: 1.1rem; white-space: normal; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.orario tbody th small { display: block; font-weight: 400; color: var(--tenue); }
+.orario tbody tr:last-child th[scope=row] { border-bottom: 0; }
+.orario td { vertical-align: top; padding: .5rem .9rem .5rem 0; }
+.orario-sezione th { padding: 1.3rem 0 .5rem; border-bottom: 1px solid var(--linea); }
+.pallino { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; margin-right: .5rem; background: var(--azzurro); }
+.fascia { display: grid; grid-template-columns: 6.4rem 1fr; gap: .5rem; align-items: baseline; padding: .5rem .7rem; margin: .3rem 0; border-radius: 12px; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--azzurro); }
+.campo-0 { --c: var(--azzurro); } .campo-1 { --c: var(--viola); } .campo-2 { --c: var(--verde); } .campo-3 { --c: var(--giallo); }
+.fascia, .pallino { border-left-color: var(--c); }
+.pallino { background: var(--c); }
+.fascia-ora { font-variant-numeric: tabular-nums; color: var(--tenue); white-space: nowrap; font-size: .9rem; }
 .fascia-chi { font-weight: 600; }
-.fascia-chi small { display: inline-block; margin-left: .4rem; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 8px; background: var(--pannello-forte); color: var(--tenue); }
-@media (max-width: 520px) { .campo-giorno { grid-template-columns: 1fr; gap: .3rem; } .campo-nome-giorno { margin: 0; } }
+.fascia-chi small { display: inline-block; font-size: .72rem; font-weight: 600; padding: .05rem .45rem; border-radius: 8px; background: var(--pannello-forte); color: var(--tenue); }
+.libero { display: block; padding: .8rem 0; color: rgba(164, 173, 186, .55); font-size: .88rem; }
+.gestione { margin-top: 1rem; }
+.gestione summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+.gestione summary small { font-weight: 400; margin-left: .4rem; }
+.gestione[open] summary { margin-bottom: .4rem; }
+@media (max-width: 700px) {
+  .orario { min-width: 0; }
+  .orario thead { display: none; }
+  .orario, .orario tbody, .orario tr, .orario th, .orario td { display: block; width: auto; }
+  .orario tbody th[scope=row] { border: 0; padding: 1rem 0 0; font-size: 1.05rem; }
+  .orario tbody th small { display: inline; }
+  .orario td { padding: .2rem 0; border: 0; }
+  .orario td::before { content: attr(data-campo); display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin-top: .5rem; }
+  .libero { padding: .2rem 0; }
+}

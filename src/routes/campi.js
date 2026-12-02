@@ -15,22 +15,31 @@ function accavallate(a, b) {
 }
 
 router.get('/', staff, (req, res) => {
-  const fasce = db.prepare('SELECT * FROM campo_orari ORDER BY campo, tipo, giorno, turno, ora_inizio, ora_fine').all();
-  const campi = [];
-  for (const f of fasce) {
-    let campo = campi.find((c) => c.nome === f.campo);
-    if (!campo) campi.push(campo = { nome: f.campo, sezioni: [] });
-    let sezione = campo.sezioni.find((s) => s.tipo === f.tipo);
-    if (!sezione) campo.sezioni.push(sezione = { tipo: f.tipo, titolo: TIPI_CAMPO[f.tipo], righe: [] });
-    const chiave = `${f.giorno}|${f.turno || ''}`;
-    let riga = sezione.righe.find((r) => r.chiave === chiave);
-    if (!riga) sezione.righe.push(riga = { chiave, giorno: GIORNI[f.giorno - 1], turno: f.turno, fasce: [] });
-    riga.fasce.push(f);
-  }
-  for (const c of campi) for (const s of c.sezioni) for (const r of s.righe) {
-    for (const f of r.fasce) f.condiviso = s.tipo === 'allenamento' && r.fasce.some((g) => accavallate(f, g));
-  }
-  res.render('campi', { titolo: 'Campi', campi, nomiCampi: campi.map((c) => c.nome), errore: null });
+  const fasce = db.prepare('SELECT * FROM campo_orari ORDER BY campo, giorno, turno, ora_inizio, ora_fine').all();
+  const campi = [...new Set(fasce.map((f) => f.campo))];
+
+  // Una tabella sola: una riga per giorno, una colonna per campo.
+  const sezioni = Object.entries(TIPI_CAMPO).map(([tipo, titolo]) => {
+    const del = fasce.filter((f) => f.tipo === tipo);
+    const chiavi = new Map();
+    // Per gli allenamenti si mostrano sempre da lunedì a venerdì, anche i giorni liberi.
+    if (tipo === 'allenamento' && del.length) for (let g = 1; g <= 5; g += 1) chiavi.set(`${g}|`, { giorno: g, turno: null });
+    for (const f of del) chiavi.set(`${f.giorno}|${f.turno || ''}`, { giorno: f.giorno, turno: f.turno });
+    const righe = [...chiavi.values()]
+      .sort((x, y) => x.giorno - y.giorno || String(x.turno || '').localeCompare(String(y.turno || '')))
+      .map((r) => ({
+        giorno: GIORNI[r.giorno - 1],
+        turno: r.turno,
+        celle: campi.map((campo) => {
+          const qui = del.filter((f) => f.campo === campo && f.giorno === r.giorno && (f.turno || null) === (r.turno || null));
+          for (const f of qui) f.condiviso = tipo === 'allenamento' && qui.some((g) => accavallate(f, g));
+          return qui;
+        }),
+      }));
+    return { tipo, titolo, righe };
+  }).filter((s) => s.righe.length);
+
+  res.render('campi', { titolo: 'Campi', campi, sezioni, fasce });
 });
 
 router.post('/', soloAdmin, (req, res) => {
