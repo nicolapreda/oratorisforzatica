@@ -1,0 +1,112 @@
+<%- include('partials/testa') %>
+<% if (eStaff) { %><p class="briciole"><a href="/giocatori">Giocatori</a> /</p><% } else { %><p class="briciole"><a href="/">I miei figli</a> /</p><% } %>
+<div class="testata">
+  <div class="figlio-testa">
+    <span class="maglia" aria-label="Numero di maglia"><%= giocatore.numero_maglia ?? '–' %></span>
+    <div>
+      <h1><%= giocatore.nome %> <%= giocatore.cognome %></h1>
+      <p class="tenue"><%= giocatore.squadra_nome || 'Squadra non assegnata' %></p>
+    </div>
+  </div>
+  <% if (user.ruolo === 'admin') { %><a class="btn" href="/giocatori/<%= giocatore.id %>/modifica">Modifica scheda</a><% } %>
+</div>
+
+<% if (giocatore.visita.codice !== 'valida') { %>
+  <p class="avviso avviso-<%= giocatore.visita.codice === 'in_scadenza' ? 'ambra' : 'rosso' %>">
+    <strong>Visita medica: <%= giocatore.visita.dettaglio.toLowerCase() %>.</strong>
+    <%= giocatore.visita.codice === 'in_scadenza' ? 'È ora di prenotare il rinnovo.' : 'Senza certificato valido non si può scendere in campo.' %>
+  </p>
+<% } %>
+
+<div class="colonne">
+  <section class="scheda">
+    <h2>Scheda</h2>
+    <dl class="dati">
+      <div><dt>Visita medica</dt><dd><%- include('partials/visita', { visita: giocatore.visita }) %></dd></div>
+      <div><dt>Scadenza</dt><dd class="cifre"><%= lib.fmtData(giocatore.scadenza_visita) %><%= giocatore.tipo_visita ? ` · ${giocatore.tipo_visita}` : '' %></dd></div>
+      <div><dt>Numero di maglia</dt><dd><%= giocatore.numero_maglia ?? 'Non assegnato' %></dd></div>
+      <div><dt>Taglia</dt><dd><%= giocatore.taglia || 'Non indicata' %></dd></div>
+      <div><dt>Data di nascita</dt><dd class="cifre"><%= lib.fmtData(giocatore.data_nascita) %><% if (giocatore.data_nascita) { %> <span class="tenue">(<%= lib.eta(giocatore.data_nascita) %> anni)</span><% } %></dd></div>
+    </dl>
+    <% if (eStaff && giocatore.note) { %>
+      <h3>Note interne</h3>
+      <p class="note"><%= giocatore.note %></p>
+    <% } %>
+  </section>
+
+  <div class="pila">
+    <section class="scheda">
+      <h2>Prossimi appuntamenti</h2>
+      <% if (!eventi.length) { %>
+        <p class="tenue">Niente in programma.</p>
+      <% } else { %>
+        <%- include('partials/eventi', { eventi, mostraSquadra: false, puoEliminare: false }) %>
+      <% } %>
+    </section>
+    <% if (eStaff) { %>
+      <section class="scheda">
+        <h2>Genitori</h2>
+        <% if (!genitori.length) { %>
+          <p class="tenue">Nessun account genitore collegato.</p>
+        <% } else { %>
+          <ul class="lista">
+            <% genitori.forEach((p) => { %>
+              <li><div><strong><%= p.nome %></strong><span><%= [p.telefono, p.email].filter(Boolean).join(' · ') || 'Nessun contatto' %></span></div></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </section>
+    <% } %>
+  </div>
+</div>
+
+<section class="scheda" id="richieste">
+  <h2>Materiale</h2>
+  <% if (richieste.length) { %>
+    <div class="scorri"><table>
+      <thead><tr><th>Data</th><th>Articolo</th><th>Taglia</th><th class="destra">Q.tà</th><th>Stato</th><th></th></tr></thead>
+      <tbody>
+      <% richieste.forEach((r) => { %>
+        <tr>
+          <td class="cifre"><%= lib.fmtData(r.creata_il) %></td>
+          <td><%= r.articolo %><% if (r.note) { %><br><span class="tenue piccolo"><%= r.note %></span><% } %>
+              <% if (r.risposta) { %><br><span class="piccolo">Segreteria: <%= r.risposta %></span><% } %></td>
+          <td><%= r.taglia || '—' %></td>
+          <td class="destra cifre"><%= r.quantita %></td>
+          <td><span class="stato stato-r-<%= r.stato %>"><%= lib.STATI_RICHIESTA[r.stato] %></span></td>
+          <td class="destra">
+            <% if (r.stato === 'in_attesa' && (r.utente_id === user.id || user.ruolo === 'admin')) { %>
+              <form method="post" action="/richieste/<%= r.id %>/elimina" onsubmit="return confirm('Annullare la richiesta?')">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn btn-piccolo btn-fantasma">Annulla</button>
+              </form>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } else { %>
+    <p class="tenue">Nessuna richiesta finora.</p>
+  <% } %>
+
+  <h3>Nuova richiesta</h3>
+  <form method="post" action="/richieste" class="modulo modulo-riga">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="giocatore_id" value="<%= giocatore.id %>">
+    <label>Articolo
+      <input name="articolo" list="articoli" maxlength="80" required placeholder="es. Calzettoni">
+      <datalist id="articoli"><% lib.ARTICOLI.forEach((a) => { %><option value="<%= a %>"><% }) %></datalist>
+    </label>
+    <label>Taglia
+      <select name="taglia">
+        <option value="">—</option>
+        <% lib.TAGLIE.forEach((t) => { %><option <%= giocatore.taglia === t ? 'selected' : '' %>><%= t %></option><% }) %>
+      </select>
+    </label>
+    <label>Quantità <input type="number" name="quantita" value="1" min="1" max="20" required></label>
+    <label class="cresce">Note <small>facoltative</small> <input name="note" maxlength="300"></label>
+    <button class="btn btn-primario">Invia richiesta</button>
+  </form>
+</section>
+<%- include('partials/coda') %>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= titolo %> · Sforzatica Sport</title>
+  <link rel="stylesheet" href="/stile.css">
+</head>
+<body>
+<% if (user) {
+  const voci = {
+    admin: [['/', 'Panoramica'], ['/squadre', 'Squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste'], ['/utenti', 'Utenti']],
+    allenatore: [['/', 'Home'], ['/squadre', 'Le mie squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste']],
+    genitore: [['/', 'I miei figli'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste']],
+  }[user.ruolo];
+  const attiva = (href) => href === '/' ? percorso === '/' : percorso.startsWith(href);
+%>
+<header class="barra">
+  <div class="barra-interno">
+    <a class="marchio" href="/">Sforzatica <span>Sport</span></a>
+    <nav class="menu" aria-label="Sezioni">
+      <% voci.forEach(([href, nome]) => { %>
+        <a href="<%= href %>" <%- attiva(href) ? 'aria-current="page"' : '' %>><%= nome %></a>
+      <% }) %>
+    </nav>
+    <div class="chi">
+      <a href="/profilo" class="chi-nome"><%= user.nome %><small><%= lib.RUOLI[user.ruolo] %></small></a>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-piccolo">Esci</button>
+      </form>
+    </div>
+  </div>
+</header>
+<% } %>
+<main class="<%= user ? 'pagina' : 'pagina pagina-stretta' %>">
+<% if (messaggio) { %><p class="avviso" role="status"><%= messaggio %></p><% } %>

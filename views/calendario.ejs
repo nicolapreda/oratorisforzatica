@@ -1,0 +1,47 @@
+<%- include('partials/testa') %>
+<h1>Calendario</h1>
+<% const staff = user.ruolo !== 'genitore'; %>
+<div class="<%= staff ? 'colonne colonne-larga' : '' %>">
+  <section class="scheda">
+    <h2>In programma</h2>
+    <% if (!eventi.length) { %>
+      <p class="tenue">Nessun allenamento o partita in programma.</p>
+    <% } else { %>
+      <%- include('partials/eventi', { eventi, mostraSquadra: true, puoEliminare: staff }) %>
+    <% } %>
+  </section>
+  <% if (staff) { %>
+    <section class="scheda">
+      <h2>Aggiungi</h2>
+      <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+      <% if (!squadre.length) { %>
+        <p class="tenue">Prima serve almeno una squadra.</p>
+      <% } else { %>
+      <form method="post" action="/calendario" class="modulo">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Squadra
+          <select name="squadra_id" required>
+            <% squadre.forEach((s) => { %><option value="<%= s.id %>" <%= bozza.squadra_id === s.id ? 'selected' : '' %>><%= s.nome %></option><% }) %>
+          </select>
+        </label>
+        <label>Tipo
+          <select name="tipo">
+            <% Object.entries(lib.TIPI_EVENTO).forEach(([k, v]) => { %><option value="<%= k %>" <%= bozza.tipo === k ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </label>
+        <div class="campi campi-due">
+          <label>Data <input type="date" name="data" value="<%= bozza.data || '' %>" min="<%= lib.oggi() %>" required></label>
+          <label>Ora <input type="time" name="ora" value="<%= bozza.ora || '' %>"></label>
+        </div>
+        <label>Luogo <input name="luogo" value="<%= bozza.luogo || '' %>" maxlength="120" placeholder="es. Campo dell'oratorio"></label>
+        <label>Note <input name="note" value="<%= bozza.note || '' %>" maxlength="300"></label>
+        <label>Ripeti per <small>settimane di fila, stesso giorno e ora</small>
+          <input type="number" name="settimane" value="<%= bozza.settimane || 1 %>" min="1" max="40">
+        </label>
+        <button class="btn btn-primario">Aggiungi al calendario</button>
+      </form>
+      <% } %>
+    </section>
+  <% } %>
+</div>
+<%- include('partials/coda') %>

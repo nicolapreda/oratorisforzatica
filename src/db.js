@@ -1,0 +1,90 @@
+const path = require('node:path');
+const fs = require('node:fs');
+const Database = require('better-sqlite3');
+
+const file = process.env.DB_FILE || path.join(__dirname, '..', 'data', 'gestionale.db');
+fs.mkdirSync(path.dirname(file), { recursive: true });
+
+const db = new Database(file);
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS utenti (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  password_hash TEXT NOT NULL,
+  nome TEXT NOT NULL,
+  email TEXT,
+  telefono TEXT,
+  ruolo TEXT NOT NULL CHECK (ruolo IN ('admin','allenatore','genitore')),
+  cambio_password INTEGER NOT NULL DEFAULT 1,
+  creato_il TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS squadre (
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL,
+  categoria TEXT,
+  stagione TEXT
+);
+
+CREATE TABLE IF NOT EXISTS allenatori_squadre (
+  utente_id INTEGER NOT NULL REFERENCES utenti(id) ON DELETE CASCADE,
+  squadra_id INTEGER NOT NULL REFERENCES squadre(id) ON DELETE CASCADE,
+  PRIMARY KEY (utente_id, squadra_id)
+);
+
+CREATE TABLE IF NOT EXISTS giocatori (
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL,
+  cognome TEXT NOT NULL,
+  data_nascita TEXT,
+  squadra_id INTEGER REFERENCES squadre(id) ON DELETE SET NULL,
+  numero_maglia INTEGER,
+  taglia TEXT,
+  scadenza_visita TEXT,
+  tipo_visita TEXT,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS genitori_giocatori (
+  utente_id INTEGER NOT NULL REFERENCES utenti(id) ON DELETE CASCADE,
+  giocatore_id INTEGER NOT NULL REFERENCES giocatori(id) ON DELETE CASCADE,
+  PRIMARY KEY (utente_id, giocatore_id)
+);
+
+CREATE TABLE IF NOT EXISTS allenamenti (
+  id INTEGER PRIMARY KEY,
+  squadra_id INTEGER NOT NULL REFERENCES squadre(id) ON DELETE CASCADE,
+  tipo TEXT NOT NULL DEFAULT 'allenamento' CHECK (tipo IN ('allenamento','partita','altro')),
+  data TEXT NOT NULL,
+  ora TEXT,
+  luogo TEXT,
+  note TEXT
+);
+
+CREATE TABLE IF NOT EXISTS richieste (
+  id INTEGER PRIMARY KEY,
+  giocatore_id INTEGER NOT NULL REFERENCES giocatori(id) ON DELETE CASCADE,
+  utente_id INTEGER REFERENCES utenti(id) ON DELETE SET NULL,
+  articolo TEXT NOT NULL,
+  taglia TEXT,
+  quantita INTEGER NOT NULL DEFAULT 1,
+  note TEXT,
+  stato TEXT NOT NULL DEFAULT 'in_attesa' CHECK (stato IN ('in_attesa','approvata','consegnata','rifiutata')),
+  risposta TEXT,
+  creata_il TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS sessioni (
+  sid TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  scade INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_giocatori_squadra ON giocatori(squadra_id);
+CREATE INDEX IF NOT EXISTS idx_allenamenti_data ON allenamenti(data);
+`);
+
+module.exports = db;

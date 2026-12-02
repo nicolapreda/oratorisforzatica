@@ -1,0 +1,23 @@
+<%- include('partials/testa') %>
+<div class="testata">
+  <h1>Utenti <span class="tenue">(<%= utenti.length %>)</span></h1>
+  <a class="btn btn-primario" href="/utenti/nuovo">Nuovo utente</a>
+</div>
+<section class="scheda">
+  <div class="scorri"><table>
+    <thead><tr><th>Nome</th><th>Nome utente</th><th>Ruolo</th><th>Vede</th><th>Contatti</th><th></th></tr></thead>
+    <tbody>
+    <% utenti.forEach((u) => { %>
+      <tr>
+        <td><%= u.nome %><% if (u.cambio_password) { %><br><span class="tenue piccolo">password provvisoria</span><% } %></td>
+        <td><%= u.username %></td>
+        <td><span class="ruolo ruolo-<%= u.ruolo %>"><%= lib.RUOLI[u.ruolo] %></span></td>
+        <td><%= u.ruolo === 'admin' ? 'Tutto' : (u.ruolo === 'allenatore' ? u.squadre : u.figli) || 'Niente (da collegare)' %></td>
+        <td class="piccolo"><%= [u.telefono, u.email].filter(Boolean).join(' · ') || '—' %></td>
+        <td class="destra"><a class="btn btn-piccolo" href="/utenti/<%= u.id %>/modifica">Modifica</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</section>
+<%- include('partials/coda') %>

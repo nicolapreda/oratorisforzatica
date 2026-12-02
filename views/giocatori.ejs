@@ -1,0 +1,45 @@
+<%- include('partials/testa') %>
+<div class="testata">
+  <h1>Giocatori <span class="tenue">(<%= giocatori.length %>)</span></h1>
+  <% if (user.ruolo === 'admin') { %><a class="btn btn-primario" href="/giocatori/nuovo">Nuovo giocatore</a><% } %>
+</div>
+<form method="get" class="filtri">
+  <label>Cerca <input type="search" name="q" value="<%= filtri.q %>" placeholder="Nome o cognome"></label>
+  <label>Squadra
+    <select name="squadra">
+      <option value="">Tutte</option>
+      <% squadre.forEach((s) => { %><option value="<%= s.id %>" <%= filtri.squadra === s.id ? 'selected' : '' %>><%= s.nome %></option><% }) %>
+    </select>
+  </label>
+  <label>Visita medica
+    <select name="visita">
+      <option value="">Tutte</option>
+      <option value="da_sistemare" <%= filtri.visita === 'da_sistemare' ? 'selected' : '' %>>Da sistemare</option>
+      <option value="valida" <%= filtri.visita === 'valida' ? 'selected' : '' %>>Valide</option>
+    </select>
+  </label>
+  <button class="btn">Filtra</button>
+  <% if (filtri.q || filtri.squadra || filtri.visita) { %><a class="btn btn-fantasma" href="/giocatori">Azzera</a><% } %>
+</form>
+<section class="scheda">
+  <% if (!giocatori.length) { %>
+    <p class="tenue">Nessun giocatore corrisponde ai filtri.</p>
+  <% } else { %>
+    <div class="scorri"><table>
+      <thead><tr><th>Giocatore</th><th>Squadra</th><th class="destra">N°</th><th>Taglia</th><th>Scadenza visita</th><th>Stato</th></tr></thead>
+      <tbody>
+      <% giocatori.forEach((g) => { %>
+        <tr>
+          <td><a href="/giocatori/<%= g.id %>"><%= g.cognome %> <%= g.nome %></a></td>
+          <td><%= g.squadra_nome || '—' %></td>
+          <td class="destra cifre"><%= g.numero_maglia ?? '–' %></td>
+          <td><%= g.taglia || '—' %></td>
+          <td class="cifre"><%= lib.fmtData(g.scadenza_visita) %></td>
+          <td><%- include('partials/visita', { visita: g.visita }) %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+</section>
+<%- include('partials/coda') %>

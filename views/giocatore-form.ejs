@@ -1,0 +1,60 @@
+<%- include('partials/testa') %>
+<p class="briciole"><a href="/giocatori">Giocatori</a> /</p>
+<h1><%= titolo %></h1>
+<% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+<form method="post" class="scheda modulo">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <fieldset>
+    <legend>Anagrafica</legend>
+    <div class="campi">
+      <label>Nome <input name="nome" value="<%= giocatore.nome || '' %>" maxlength="60" required></label>
+      <label>Cognome <input name="cognome" value="<%= giocatore.cognome || '' %>" maxlength="60" required></label>
+      <label>Data di nascita <input type="date" name="data_nascita" value="<%= giocatore.data_nascita || '' %>"></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Squadra e divisa</legend>
+    <div class="campi">
+      <label>Squadra
+        <select name="squadra_id">
+          <option value="">Nessuna</option>
+          <% squadre.forEach((s) => { %><option value="<%= s.id %>" <%= giocatore.squadra_id === s.id ? 'selected' : '' %>><%= s.nome %></option><% }) %>
+        </select>
+      </label>
+      <label>Numero di maglia <input type="number" name="numero_maglia" value="<%= giocatore.numero_maglia ?? '' %>" min="0" max="99"></label>
+      <label>Taglia
+        <select name="taglia">
+          <option value="">Non indicata</option>
+          <% lib.TAGLIE.forEach((t) => { %><option <%= giocatore.taglia === t ? 'selected' : '' %>><%= t %></option><% }) %>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Visita medica</legend>
+    <div class="campi">
+      <label>Scadenza del certificato <input type="date" name="scadenza_visita" value="<%= giocatore.scadenza_visita || '' %>"></label>
+      <label>Tipo
+        <select name="tipo_visita">
+          <option value="">Non indicato</option>
+          <% ['agonistica', 'non agonistica'].forEach((t) => { %><option <%= giocatore.tipo_visita === t ? 'selected' : '' %>><%= t %></option><% }) %>
+        </select>
+      </label>
+    </div>
+  </fieldset>
+  <label>Note interne <small>visibili solo a segreteria e allenatori</small>
+    <textarea name="note" rows="3" maxlength="1000"><%= giocatore.note || '' %></textarea>
+  </label>
+  <div class="azioni">
+    <button class="btn btn-primario">Salva</button>
+    <a class="btn" href="<%= giocatore.id ? `/giocatori/${giocatore.id}` : '/giocatori' %>">Annulla</a>
+  </div>
+</form>
+<% if (giocatore.id) { %>
+  <form method="post" action="/giocatori/<%= giocatore.id %>/elimina" class="zona-pericolo"
+        onsubmit="return confirm('Eliminare definitivamente il giocatore e le sue richieste?')">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-pericolo">Elimina giocatore</button>
+  </form>
+<% } %>
+<%- include('partials/coda') %>

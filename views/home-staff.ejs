@@ -1,0 +1,58 @@
+<%- include('partials/testa') %>
+<h1><%= titolo %></h1>
+<div class="numeri">
+  <a class="numero" href="/squadre"><strong><%= numeri.squadre %></strong><span>Squadre</span></a>
+  <a class="numero" href="/giocatori"><strong><%= numeri.giocatori %></strong><span>Giocatori</span></a>
+  <a class="numero <%= numeri.scadute ? 'numero-rosso' : '' %>" href="/giocatori?visita=da_sistemare"><strong><%= numeri.scadute %></strong><span>Visite scadute o mancanti</span></a>
+  <a class="numero <%= numeri.inScadenza ? 'numero-ambra' : '' %>" href="/giocatori?visita=da_sistemare"><strong><%= numeri.inScadenza %></strong><span>In scadenza entro <%= lib.GIORNI_PREAVVISO %> giorni</span></a>
+  <a class="numero" href="/richieste?stato=in_attesa"><strong><%= numeri.richieste %></strong><span>Richieste in attesa</span></a>
+</div>
+
+<div class="colonne colonne-larga">
+  <section class="scheda">
+    <div class="testata"><h2>Visite mediche da sistemare</h2><a href="/giocatori?visita=da_sistemare">Vedi tutte</a></div>
+    <% if (!daSistemare.length) { %>
+      <p class="tenue">Tutte le visite sono in regola.</p>
+    <% } else { %>
+      <div class="scorri"><table>
+        <thead><tr><th>Giocatore</th><th>Squadra</th><th>Scadenza</th><th>Stato</th></tr></thead>
+        <tbody>
+        <% daSistemare.slice(0, 12).forEach((g) => { %>
+          <tr>
+            <td><a href="/giocatori/<%= g.id %>"><%= g.cognome %> <%= g.nome %></a></td>
+            <td><%= g.squadra_nome || '—' %></td>
+            <td class="cifre"><%= lib.fmtData(g.scadenza_visita) %></td>
+            <td><%- include('partials/visita', { visita: g.visita }) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% if (daSistemare.length > 12) { %><p class="tenue piccolo">e altri <%= daSistemare.length - 12 %>.</p><% } %>
+    <% } %>
+  </section>
+
+  <div class="pila">
+    <section class="scheda">
+      <div class="testata"><h2>Prossimi 7 giorni</h2><a href="/calendario">Calendario</a></div>
+      <% if (!eventi.length) { %>
+        <p class="tenue">Nessun appuntamento in programma.</p>
+      <% } else { %>
+        <%- include('partials/eventi', { eventi, mostraSquadra: true, puoEliminare: false }) %>
+      <% } %>
+    </section>
+    <section class="scheda">
+      <div class="testata"><h2>Richieste in attesa</h2><a href="/richieste">Tutte</a></div>
+      <% if (!richieste.length) { %>
+        <p class="tenue">Nessuna richiesta da gestire.</p>
+      <% } else { %>
+        <ul class="lista">
+          <% richieste.slice(0, 6).forEach((r) => { %>
+            <li><a href="/giocatori/<%= r.giocatore_id %>#richieste"><strong><%= r.quantita %> × <%= r.articolo %><%= r.taglia ? ` (${r.taglia})` : '' %></strong>
+              <span><%= r.nome %> <%= r.cognome %><%= r.squadra_nome ? ` · ${r.squadra_nome}` : '' %></span></a></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('partials/coda') %>

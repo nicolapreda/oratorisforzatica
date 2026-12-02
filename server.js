@@ -1,0 +1,123 @@
+try { process.loadEnvFile(); } catch { /* nessun file .env: si usano le variabili d'ambiente */ }
+
+const path = require('node:path');
+const crypto = require('node:crypto');
+const express = require('express');
+const session = require('express-session');
+
+const db = require('./src/db');
+const lib = require('./src/lib');
+const { richiedeLogin } = require('./src/permessi');
+
+const produzione = process.env.NODE_ENV === 'production';
+const SETTE_GIORNI = 7 * 24 * 60 * 60 * 1000;
+
+if (produzione && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'cambiami')) {
+  console.error('Imposta SESSION_SECRET nel file .env prima di avviare in produzione.');
+  process.exit(1);
+}
+
+// Sessioni salvate su SQLite, così sopravvivono ai riavvii del server.
+class SessioniSqlite extends session.Store {
+  get(sid, cb) {
+    const r = db.prepare('SELECT data, scade FROM sessioni WHERE sid = ?').get(sid);
+    cb(null, r && r.scade > Date.now() ? JSON.parse(r.data) : null);
+  }
+  set(sid, sess, cb) {
+    const scade = sess.cookie?.expires ? new Date(sess.cookie.expires).getTime() : Date.now() + SETTE_GIORNI;
+    db.prepare(`INSERT INTO sessioni (sid, data, scade) VALUES (?, ?, ?)
+                ON CONFLICT(sid) DO UPDATE SET data = excluded.data, scade = excluded.scade`)
+      .run(sid, JSON.stringify(sess), scade);
+    cb?.(null);
+  }
+  destroy(sid, cb) {
+    db.prepare('DELETE FROM sessioni WHERE sid = ?').run(sid);
+    cb?.(null);
+  }
+}
+db.prepare('DELETE FROM sessioni WHERE scade < ?').run(Date.now());
+
+const app = express();
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.set('trust proxy', 1); // dietro nginx
+app.disable('x-powered-by');
+
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: produzione ? '1h' : 0 }));
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+
+app.use(session({
+  name: 'sid',
+  secret: process.env.SESSION_SECRET || 'solo-per-sviluppo',
+  store: new SessioniSqlite(),
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: produzione, maxAge: SETTE_GIORNI },
+}));
+
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'same-origin',
+    'Cache-Control': 'no-store',
+  });
+
+  // Utente corrente: riletto dal database a ogni richiesta, così un cambio
+  // di ruolo o una cancellazione hanno effetto immediato.
+  req.user = req.session.utenteId
+    ? db.prepare('SELECT id, username, nome, email, telefono, ruolo, cambio_password FROM utenti WHERE id = ?').get(req.session.utenteId)
+    : null;
+
+  if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
+  res.locals.user = req.user;
+  res.locals.csrf = req.session.csrf;
+  res.locals.percorso = req.path;
+  res.locals.lib = lib;
+  res.locals.messaggio = req.session.messaggio || null;
+  delete req.session.messaggio;
+
+  // Token anti-CSRF: ogni form lo include, ogni POST lo verifica.
+  if (req.method === 'POST') {
+    const inviato = Buffer.from(String(req.body._csrf || ''));
+    const atteso = Buffer.from(req.session.csrf);
+    if (inviato.length !== atteso.length || !crypto.timingSafeEqual(inviato, atteso)) {
+      return next(Object.assign(new Error('Sessione scaduta, ricarica la pagina e riprova.'), { status: 403 }));
+    }
+  }
+
+  next();
+});
+
+app.use(require('./src/routes/accesso'));
+
+// Da qui in poi serve essere autenticati.
+app.use(richiedeLogin);
+app.use((req, res, next) => {
+  if (req.user.cambio_password && req.path !== '/profilo') return res.redirect('/profilo');
+  next();
+});
+
+app.use(require('./src/routes/home'));
+app.use('/squadre', require('./src/routes/squadre'));
+app.use('/giocatori', require('./src/routes/giocatori'));
+app.use('/calendario', require('./src/routes/calendario'));
+app.use('/richieste', require('./src/routes/richieste'));
+app.use('/utenti', require('./src/routes/utenti'));
+
+app.use((req, res, next) => next(Object.assign(new Error('Pagina non trovata'), { status: 404 })));
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).render('errore', {
+    titolo: status === 404 ? 'Pagina non trovata' : status === 403 ? 'Accesso negato' : 'Errore',
+    status,
+    testo: status >= 500 ? 'Qualcosa è andato storto. Riprova tra poco.' : err.message,
+  });
+});
+
+const porta = Number(process.env.PORT) || 3000;
+app.listen(porta, '127.0.0.1', () => console.log(`Gestionale attivo su http://127.0.0.1:${porta}`));

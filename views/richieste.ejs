@@ -1,0 +1,52 @@
+<%- include('partials/testa') %>
+<h1>Richieste di materiale</h1>
+<nav class="linguette" aria-label="Filtra per stato">
+  <a href="/richieste" <%- !stato ? 'aria-current="page"' : '' %>>Tutte</a>
+  <% Object.entries(lib.STATI_RICHIESTA).forEach(([k, v]) => { %>
+    <a href="/richieste?stato=<%= k %>" <%- stato === k ? 'aria-current="page"' : '' %>><%= v %></a>
+  <% }) %>
+</nav>
+<% if (!richieste.length) { %>
+  <section class="vuoto">
+    <h2>Nessuna richiesta</h2>
+    <p class="tenue"><%= user.ruolo === 'genitore' ? 'Per chiedere materiale apri la scheda di tuo figlio.' : 'Le richieste si inviano dalla scheda del giocatore.' %></p>
+  </section>
+<% } %>
+<div class="pila">
+<% richieste.forEach((r) => { %>
+  <article class="scheda richiesta">
+    <div class="richiesta-testa">
+      <div>
+        <h2><%= r.quantita %> × <%= r.articolo %><%= r.taglia ? ` · taglia ${r.taglia}` : '' %></h2>
+        <p class="tenue">
+          <a href="/giocatori/<%= r.giocatore_id %>"><%= r.nome %> <%= r.cognome %></a><%= r.squadra_nome ? ` · ${r.squadra_nome}` : '' %>
+          · chiesta il <span class="cifre"><%= lib.fmtData(r.creata_il) %></span><%= r.richiedente ? ` da ${r.richiedente}` : '' %>
+        </p>
+      </div>
+      <span class="stato stato-r-<%= r.stato %>"><%= lib.STATI_RICHIESTA[r.stato] %></span>
+    </div>
+    <% if (r.note) { %><p class="note"><%= r.note %></p><% } %>
+    <% if (r.risposta && user.ruolo !== 'admin') { %><p class="piccolo">Segreteria: <%= r.risposta %></p><% } %>
+    <% if (user.ruolo === 'admin') { %>
+      <form method="post" action="/richieste/<%= r.id %>/stato" class="modulo modulo-riga">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <label>Stato
+          <select name="stato">
+            <% Object.entries(lib.STATI_RICHIESTA).forEach(([k, v]) => { %><option value="<%= k %>" <%= r.stato === k ? 'selected' : '' %>><%= v %></option><% }) %>
+          </select>
+        </label>
+        <label class="cresce">Risposta per la famiglia <small>facoltativa</small>
+          <input name="risposta" value="<%= r.risposta || '' %>" maxlength="300">
+        </label>
+        <button class="btn">Aggiorna</button>
+      </form>
+    <% } else if (r.stato === 'in_attesa' && r.utente_id === user.id) { %>
+      <form method="post" action="/richieste/<%= r.id %>/elimina" onsubmit="return confirm('Annullare la richiesta?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-piccolo">Annulla richiesta</button>
+      </form>
+    <% } %>
+  </article>
+<% }) %>
+</div>
+<%- include('partials/coda') %>

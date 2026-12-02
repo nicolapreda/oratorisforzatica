@@ -1,0 +1,48 @@
+<%- include('partials/testa') %>
+<h1>Ciao <%= user.nome.split(' ')[0] %></h1>
+<% if (!figli.length) { %>
+  <section class="vuoto">
+    <h2>Nessun atleta collegato</h2>
+    <p class="tenue">Il tuo account non è ancora collegato a tuo figlio. Scrivi alla segreteria e lo sistemiamo.</p>
+  </section>
+<% } %>
+<div class="figli">
+<% figli.forEach((g) => { %>
+  <article class="scheda figlio">
+    <header class="figlio-testa">
+      <span class="maglia" aria-label="Numero di maglia"><%= g.numero_maglia ?? '–' %></span>
+      <div>
+        <h2><%= g.nome %> <%= g.cognome %></h2>
+        <p class="tenue"><%= g.squadra_nome || 'Squadra non assegnata' %></p>
+      </div>
+    </header>
+
+    <% if (g.visita.codice !== 'valida') { %>
+      <p class="avviso avviso-<%= g.visita.codice === 'in_scadenza' ? 'ambra' : 'rosso' %>">
+        <strong>Visita medica: <%= g.visita.dettaglio.toLowerCase() %>.</strong>
+        <%= g.visita.codice === 'in_scadenza' ? 'Prenota il rinnovo per tempo.' : 'Senza certificato valido non si può scendere in campo.' %>
+      </p>
+    <% } %>
+
+    <dl class="dati">
+      <div><dt>Visita medica</dt><dd><%- include('partials/visita', { visita: g.visita }) %> <span class="tenue cifre"><%= lib.fmtData(g.scadenza_visita) %></span></dd></div>
+      <div><dt>Numero di maglia</dt><dd><%= g.numero_maglia ?? 'Non assegnato' %></dd></div>
+      <div><dt>Taglia</dt><dd><%= g.taglia || 'Non indicata' %></dd></div>
+      <div><dt>Richieste aperte</dt><dd><%= g.richiesteAperte %></dd></div>
+    </dl>
+
+    <h3>Prossimi appuntamenti</h3>
+    <% if (!g.eventi.length) { %>
+      <p class="tenue">Niente in programma nelle prossime due settimane.</p>
+    <% } else { %>
+      <%- include('partials/eventi', { eventi: g.eventi, mostraSquadra: false, puoEliminare: false }) %>
+    <% } %>
+
+    <div class="azioni">
+      <a class="btn btn-primario" href="/giocatori/<%= g.id %>#richieste">Richiedi materiale</a>
+      <a class="btn" href="/giocatori/<%= g.id %>">Apri la scheda</a>
+    </div>
+  </article>
+<% }) %>
+</div>
+<%- include('partials/coda') %>

@@ -1,0 +1,25 @@
+<%- include('partials/testa') %>
+<div class="testata">
+  <h1><%= titolo %></h1>
+  <% if (user.ruolo === 'admin') { %><a class="btn btn-primario" href="/squadre/nuova">Nuova squadra</a><% } %>
+</div>
+<% if (!squadre.length) { %>
+  <section class="vuoto">
+    <h2>Nessuna squadra</h2>
+    <p class="tenue"><%= user.ruolo === 'admin' ? 'Crea la prima squadra per iniziare a inserire i giocatori.' : 'Non ti è ancora stata assegnata una squadra: chiedi alla segreteria.' %></p>
+  </section>
+<% } %>
+<div class="griglia">
+  <% squadre.forEach((s) => { %>
+    <a class="scheda squadra" href="/squadre/<%= s.id %>">
+      <h2><%= s.nome %></h2>
+      <p class="tenue"><%= [s.categoria, s.stagione].filter(Boolean).join(' · ') || ' ' %></p>
+      <dl class="dati dati-compatti">
+        <div><dt>Giocatori</dt><dd><%= s.n_giocatori %></dd></div>
+        <div><dt>Visite da sistemare</dt><dd class="<%= s.visiteDaSistemare ? 'rosso' : '' %>"><%= s.visiteDaSistemare %></dd></div>
+      </dl>
+      <p class="tenue piccolo"><%= s.allenatori ? `Allenatori: ${s.allenatori}` : 'Nessun allenatore assegnato' %></p>
+    </a>
+  <% }) %>
+</div>
+<%- include('partials/coda') %>

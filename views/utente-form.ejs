@@ -1,0 +1,67 @@
+<%- include('partials/testa') %>
+<p class="briciole"><a href="/utenti">Utenti</a> /</p>
+<h1><%= titolo %></h1>
+<% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+<form method="post" class="scheda modulo">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="campi">
+    <label>Nome e cognome <input name="nome" value="<%= utente.nome || '' %>" maxlength="80" required></label>
+    <label>Nome utente <input name="username" value="<%= utente.username || '' %>" maxlength="40" autocapitalize="none" autocomplete="off" required></label>
+    <label><%= utente.id ? 'Nuova password' : 'Password iniziale' %> <small><%= utente.id ? 'lascia vuoto per non cambiarla' : 'almeno 8 caratteri; andrà cambiata al primo accesso' %></small>
+      <input type="text" name="password" minlength="8" autocomplete="off" <%= utente.id ? '' : 'required' %>></label>
+    <label>Email <input type="email" name="email" value="<%= utente.email || '' %>" maxlength="120"></label>
+    <label>Telefono <input type="tel" name="telefono" value="<%= utente.telefono || '' %>" maxlength="30"></label>
+  </div>
+
+  <fieldset>
+    <legend>Ruolo</legend>
+    <div class="scelte">
+      <% Object.entries(lib.RUOLI).forEach(([k, v]) => { %>
+        <label class="scelta"><input type="radio" name="ruolo" value="<%= k %>" <%= utente.ruolo === k ? 'checked' : '' %> required> <%= v %></label>
+      <% }) %>
+    </div>
+    <p class="tenue piccolo">L’amministratore vede tutto. L’allenatore vede solo le squadre spuntate qui sotto. Il genitore vede solo i figli spuntati.</p>
+  </fieldset>
+
+  <fieldset data-ruolo="allenatore">
+    <legend>Squadre allenate</legend>
+    <% if (!squadre.length) { %><p class="tenue">Non ci sono ancora squadre.</p><% } %>
+    <div class="scelte">
+      <% squadre.forEach((s) => { %>
+        <label class="scelta"><input type="checkbox" name="squadre" value="<%= s.id %>" <%= utente.squadre.includes(s.id) ? 'checked' : '' %>> <%= s.nome %></label>
+      <% }) %>
+    </div>
+  </fieldset>
+
+  <fieldset data-ruolo="genitore">
+    <legend>Figli</legend>
+    <% if (!giocatori.length) { %><p class="tenue">Non ci sono ancora giocatori in anagrafica.</p><% } %>
+    <div class="scelte scelte-lunghe">
+      <% giocatori.forEach((g) => { %>
+        <label class="scelta"><input type="checkbox" name="figli" value="<%= g.id %>" <%= utente.figli.includes(g.id) ? 'checked' : '' %>>
+          <%= g.cognome %> <%= g.nome %> <span class="tenue piccolo"><%= g.squadra_nome || 'senza squadra' %></span></label>
+      <% }) %>
+    </div>
+  </fieldset>
+
+  <div class="azioni">
+    <button class="btn btn-primario">Salva</button>
+    <a class="btn" href="/utenti">Annulla</a>
+  </div>
+</form>
+<% if (utente.id && utente.id !== user.id) { %>
+  <form method="post" action="/utenti/<%= utente.id %>/elimina" class="zona-pericolo" onsubmit="return confirm('Eliminare questo utente?')">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-pericolo">Elimina utente</button>
+  </form>
+<% } %>
+<script>
+  // Mostra solo il riquadro (squadre o figli) che serve al ruolo scelto.
+  const aggiorna = () => {
+    const ruolo = document.querySelector('input[name=ruolo]:checked')?.value;
+    document.querySelectorAll('fieldset[data-ruolo]').forEach((f) => { f.hidden = f.dataset.ruolo !== ruolo; });
+  };
+  document.querySelectorAll('input[name=ruolo]').forEach((r) => r.addEventListener('change', aggiorna));
+  aggiorna();
+</script>
+<%- include('partials/coda') %>

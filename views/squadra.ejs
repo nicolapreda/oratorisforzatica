@@ -1,0 +1,62 @@
+<%- include('partials/testa') %>
+<p class="briciole"><a href="/squadre">Squadre</a> /</p>
+<div class="testata">
+  <div>
+    <h1><%= squadra.nome %></h1>
+    <p class="tenue"><%= [squadra.categoria, squadra.stagione].filter(Boolean).join(' · ') %></p>
+  </div>
+  <% if (user.ruolo === 'admin') { %>
+    <div class="azioni">
+      <a class="btn btn-primario" href="/giocatori/nuovo?squadra=<%= squadra.id %>">Aggiungi giocatore</a>
+      <a class="btn" href="/squadre/<%= squadra.id %>/modifica">Modifica</a>
+    </div>
+  <% } %>
+</div>
+
+<div class="colonne colonne-larga">
+  <section class="scheda">
+    <h2>Rosa <span class="tenue">(<%= giocatori.length %>)</span></h2>
+    <% if (!giocatori.length) { %>
+      <p class="tenue">Nessun giocatore in questa squadra.</p>
+    <% } else { %>
+      <div class="scorri"><table>
+        <thead><tr><th class="destra">N°</th><th>Giocatore</th><th>Taglia</th><th>Scadenza visita</th><th>Stato</th></tr></thead>
+        <tbody>
+        <% giocatori.forEach((g) => { %>
+          <tr>
+            <td class="destra cifre"><%= g.numero_maglia ?? '–' %></td>
+            <td><a href="/giocatori/<%= g.id %>"><%= g.cognome %> <%= g.nome %></a></td>
+            <td><%= g.taglia || '—' %></td>
+            <td class="cifre"><%= lib.fmtData(g.scadenza_visita) %></td>
+            <td><%- include('partials/visita', { visita: g.visita }) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+    <% } %>
+  </section>
+
+  <div class="pila">
+    <section class="scheda">
+      <div class="testata"><h2>Prossimi appuntamenti</h2><a href="/calendario">Gestisci</a></div>
+      <% if (!eventi.length) { %>
+        <p class="tenue">Niente in programma.</p>
+      <% } else { %>
+        <%- include('partials/eventi', { eventi, mostraSquadra: false, puoEliminare: false }) %>
+      <% } %>
+    </section>
+    <section class="scheda">
+      <h2>Allenatori</h2>
+      <% if (!allenatori.length) { %>
+        <p class="tenue">Nessun allenatore assegnato.</p>
+      <% } else { %>
+        <ul class="lista">
+          <% allenatori.forEach((a) => { %>
+            <li><div><strong><%= a.nome %></strong><span><%= [a.telefono, a.email].filter(Boolean).join(' · ') || 'Nessun contatto' %></span></div></li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+  </div>
+</div>
+<%- include('partials/coda') %>

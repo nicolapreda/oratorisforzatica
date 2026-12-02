@@ -1,0 +1,24 @@
+<%- include('partials/testa') %>
+<p class="briciole"><a href="/squadre">Squadre</a> /</p>
+<h1><%= titolo %></h1>
+<% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+<form method="post" class="scheda modulo modulo-stretto">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label>Nome <input name="nome" value="<%= squadra.nome || '' %>" maxlength="80" required></label>
+  <label>Categoria <small>es. Under 12, Open maschile</small>
+    <input name="categoria" value="<%= squadra.categoria || '' %>" maxlength="80"></label>
+  <label>Stagione <small>es. 2026/27</small>
+    <input name="stagione" value="<%= squadra.stagione || '' %>" maxlength="20"></label>
+  <div class="azioni">
+    <button class="btn btn-primario">Salva</button>
+    <a class="btn" href="<%= squadra.id ? `/squadre/${squadra.id}` : '/squadre' %>">Annulla</a>
+  </div>
+</form>
+<% if (squadra.id) { %>
+  <form method="post" action="/squadre/<%= squadra.id %>/elimina" class="zona-pericolo"
+        onsubmit="return confirm('Eliminare la squadra? I giocatori restano in anagrafica, senza squadra.')">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-pericolo">Elimina squadra</button>
+  </form>
+<% } %>
+<%- include('partials/coda') %>

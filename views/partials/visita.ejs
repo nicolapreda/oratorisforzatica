@@ -1,0 +1,2 @@
+<% const simboli = { valida: '●', in_scadenza: '▲', scaduta: '✕', mancante: '–' }; %>
+<span class="stato stato-<%= visita.codice %>" title="<%= visita.dettaglio %>"><span aria-hidden="true"><%= simboli[visita.codice] %></span> <%= visita.etichetta %></span>
