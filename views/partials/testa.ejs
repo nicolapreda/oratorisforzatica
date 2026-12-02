@@ -12,8 +12,8 @@
 <body>
 <% if (user) {
   const voci = {
-    admin: [['/', 'Panoramica'], ['/squadre', 'Squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste'], ['/utenti', 'Utenti']],
-    allenatore: [['/', 'Home'], ['/squadre', 'Le mie squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste']],
+    admin: [['/', 'Panoramica'], ['/squadre', 'Squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/campi', 'Campi'], ['/richieste', 'Richieste'], ['/utenti', 'Utenti']],
+    allenatore: [['/', 'Home'], ['/squadre', 'Le mie squadre'], ['/giocatori', 'Giocatori'], ['/calendario', 'Calendario'], ['/campi', 'Campi'], ['/richieste', 'Richieste']],
     genitore: [['/', 'I miei figli'], ['/calendario', 'Calendario'], ['/richieste', 'Richieste']],
   }[user.ruolo];
   const attiva = (href) => href === '/' ? percorso === '/' : percorso.startsWith(href);

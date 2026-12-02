@@ -83,6 +83,18 @@ CREATE TABLE IF NOT EXISTS sessioni (
   scade INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS campo_orari (
+  id INTEGER PRIMARY KEY,
+  campo TEXT NOT NULL,
+  tipo TEXT NOT NULL DEFAULT 'allenamento' CHECK (tipo IN ('allenamento','gara')),
+  giorno INTEGER NOT NULL CHECK (giorno BETWEEN 1 AND 7),
+  turno TEXT,
+  ora_inizio TEXT NOT NULL,
+  ora_fine TEXT NOT NULL,
+  occupante TEXT NOT NULL,
+  nota TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_giocatori_squadra ON giocatori(squadra_id);
 CREATE INDEX IF NOT EXISTS idx_allenamenti_data ON allenamenti(data);
 `);

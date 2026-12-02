@@ -109,6 +109,7 @@ app.use(require('./src/routes/home'));
 app.use('/squadre', require('./src/routes/squadre'));
 app.use('/giocatori', require('./src/routes/giocatori'));
 app.use('/calendario', require('./src/routes/calendario'));
+app.use('/campi', require('./src/routes/campi'));
 app.use('/richieste', require('./src/routes/richieste'));
 app.use('/utenti', require('./src/routes/utenti'));
 

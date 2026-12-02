@@ -1,0 +1,79 @@
+<%- include('partials/testa') %>
+<div class="testata">
+  <div>
+    <h1>Campi</h1>
+    <p class="tenue">Chi occupa i campi, giorno per giorno.</p>
+  </div>
+</div>
+<% if (!campi.length) { %>
+  <section class="vuoto">
+    <h2>Nessun orario inserito</h2>
+    <p class="tenue"><%= user.ruolo === 'admin' ? 'Aggiungi la prima fascia qui sotto.' : 'La segreteria non ha ancora inserito gli orari dei campi.' %></p>
+  </section>
+<% } %>
+<div class="colonne">
+<% campi.forEach((c) => { %>
+  <section class="scheda campo">
+    <h2><%= c.nome %></h2>
+    <% c.sezioni.forEach((s) => { %>
+      <h3 class="campo-sezione"><%= s.titolo %></h3>
+      <% s.righe.forEach((r) => { %>
+        <div class="campo-giorno">
+          <p class="campo-nome-giorno"><%= r.giorno %><% if (r.turno) { %> <small>turno <%= r.turno %></small><% } %></p>
+          <ul class="fasce">
+            <% r.fasce.forEach((f) => { %>
+              <li class="fascia <%= s.tipo === 'gara' ? 'fascia-gara' : '' %>">
+                <span class="fascia-ora"><%= f.ora_inizio %>–<%= f.ora_fine %></span>
+                <span class="fascia-chi"><%= f.occupante %>
+                  <% if (f.nota) { %><small><%= f.nota %></small><% } %>
+                  <% if (f.condiviso) { %><small>campo condiviso</small><% } %>
+                </span>
+                <% if (user.ruolo === 'admin') { %>
+                  <form method="post" action="/campi/<%= f.id %>/elimina" onsubmit="return confirm('Eliminare questa fascia?')">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn-fantasma btn-piccolo" aria-label="Elimina <%= f.occupante %> <%= f.ora_inizio %>">✕</button>
+                  </form>
+                <% } %>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+      <% }) %>
+    <% }) %>
+  </section>
+<% }) %>
+</div>
+
+<% if (user.ruolo === 'admin') { %>
+<section class="scheda">
+  <h2>Aggiungi una fascia</h2>
+  <form method="post" action="/campi" class="modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="modulo-riga">
+      <label>Campo
+        <input name="campo" list="elenco-campi" maxlength="60" required>
+        <datalist id="elenco-campi"><% nomiCampi.forEach((n) => { %><option value="<%= n %>"><% }) %></datalist>
+      </label>
+      <label>Tipo
+        <select name="tipo"><% Object.entries(lib.TIPI_CAMPO).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select>
+      </label>
+      <label>Giorno
+        <select name="giorno"><% lib.GIORNI.forEach((g, i) => { %><option value="<%= i + 1 %>"><%= g %></option><% }) %></select>
+      </label>
+      <label>Turno <small>facoltativo, es. A o B</small>
+        <input name="turno" maxlength="10">
+      </label>
+    </div>
+    <div class="modulo-riga">
+      <label>Dalle <input type="time" name="ora_inizio" required></label>
+      <label>Alle <input type="time" name="ora_fine" required></label>
+      <label class="cresce">Chi occupa il campo <small>squadra o chi lo affitta</small>
+        <input name="occupante" maxlength="80" required>
+      </label>
+      <label>Nota <small>facoltativa</small> <input name="nota" maxlength="80"></label>
+    </div>
+    <div class="azioni"><button class="btn btn-primario">Aggiungi</button></div>
+  </form>
+</section>
+<% } %>
+<%- include('partials/coda') %>

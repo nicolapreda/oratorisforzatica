@@ -250,3 +250,17 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .filtri label { flex: 1 1 160px; max-width: 260px; }
 .accesso h1 { margin-bottom: .4rem; }
 .accesso .scheda { margin: 1.4rem 0 1rem; }
+
+/* --- campi --- */
+.campo-sezione { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin: 1.4rem 0 .6rem; }
+.campo h2 + .campo-sezione { margin-top: 0; }
+.campo-giorno { display: grid; grid-template-columns: 6.5rem 1fr; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
+.campo-nome-giorno { margin: .55rem 0 0; font-weight: 600; }
+.campo-nome-giorno small { display: block; font-weight: 400; color: var(--tenue); }
+.fasce { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.fascia { display: grid; grid-template-columns: 6.6rem 1fr auto; gap: .6rem; align-items: center; padding: .45rem .5rem .45rem .8rem; min-height: 46px; border-radius: 14px; background: rgba(255, 255, 255, .06); border-left: 4px solid var(--azzurro); }
+.fascia-gara { border-left-color: var(--arancio); }
+.fascia-ora { font-variant-numeric: tabular-nums; color: var(--tenue); white-space: nowrap; }
+.fascia-chi { font-weight: 600; }
+.fascia-chi small { display: inline-block; margin-left: .4rem; font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 8px; background: var(--pannello-forte); color: var(--tenue); }
+@media (max-width: 520px) { .campo-giorno { grid-template-columns: 1fr; gap: .3rem; } .campo-nome-giorno { margin: 0; } }

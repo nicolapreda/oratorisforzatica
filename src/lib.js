@@ -12,6 +12,8 @@ const STATI_RICHIESTA = {
   rifiutata: 'Rifiutata',
 };
 const PAGAMENTI = ['Bonifico', 'Contanti'];
+const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const TIPI_CAMPO = { allenamento: 'Allenamenti e affitto', gara: 'Gare di campionato' };
 const TIPI_EVENTO = { allenamento: 'Allenamento', partita: 'Partita', altro: 'Altro' };
 
 /** Data di oggi (YYYY-MM-DD) nel fuso italiano, a prescindere dal fuso del server. */
@@ -119,7 +121,7 @@ function soloCifre(tel) {
 
 module.exports = {
   parole, nomeCorrisponde, soloCifre,
-  GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI,
+  GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI, GIORNI, TIPI_CAMPO,
   oggi, piuGiorni, giorniTra, fmtData, fmtGiorno, eta, statoVisita,
   testo, intero, data, ora, listaId,
 };
