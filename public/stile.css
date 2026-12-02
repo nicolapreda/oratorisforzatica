@@ -291,3 +291,9 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .chiama span { font-size: .85rem; font-weight: 600; }
 .chiama strong { grid-column: 1; font-size: 1.35rem; letter-spacing: -0.01em; }
 .chiama em { grid-row: 1 / span 2; grid-column: 2; font-style: normal; font-weight: 700; padding: .5rem .9rem; border-radius: 12px; background: var(--scuro); color: #fff; }
+
+/* --- tasto per vedere la password --- */
+.con-occhio { position: relative; display: block; }
+.con-occhio input { width: 100%; padding-right: 5.6rem; }
+.occhio { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); font: inherit; font-size: .8rem; font-weight: 600; padding: .35rem .65rem; min-height: 34px; border-radius: 9px; border: 1px solid var(--linea); background: var(--pannello-forte); color: var(--testo); cursor: pointer; }
+.occhio:hover { background: rgba(255, 255, 255, .17); }
