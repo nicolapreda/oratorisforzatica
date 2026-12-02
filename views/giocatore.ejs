@@ -124,6 +124,9 @@
       <label class="cresce"><%= giocatore.certificato_file ? 'Sostituisci con un nuovo file' : 'Carica il certificato' %> <small>PDF oppure foto dalla galleria (JPG o PNG), massimo <%= maxMb %> MB</small>
         <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required>
       </label>
+      <label>Data della visita <small>quella scritta sul certificato</small>
+        <input type="date" name="data_visita" max="<%= lib.oggi() %>" required>
+      </label>
       <button class="btn btn-primario">Carica</button>
     </form>
   <% } %>
