@@ -1,0 +1,64 @@
+<%- include('partials/testa') %>
+<section class="accesso">
+  <p class="briciole"><a href="/login">← Torna all’accesso</a></p>
+  <h1>Primo accesso</h1>
+  <p class="tenue">Inserisci i tuoi dati: se coincidono con quelli registrati in società, scegli la tua password ed entri subito.</p>
+  <nav class="linguette" aria-label="Chi sei">
+    <a href="/attiva?tipo=genitore" <%- tipo === 'genitore' ? 'aria-current="page"' : '' %>>Sono un genitore</a>
+    <a href="/attiva?tipo=allenatore" <%- tipo === 'allenatore' ? 'aria-current="page"' : '' %>>Sono un allenatore</a>
+  </nav>
+  <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
+
+  <% if (tipo === 'allenatore') { %>
+  <form method="post" action="/attiva/allenatore" class="scheda modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="campi campi-due">
+      <label>Nome <input name="nome" value="<%= v.nome || '' %>" autocomplete="given-name" required></label>
+      <label>Cognome <input name="cognome" value="<%= v.cognome || '' %>" autocomplete="family-name" required></label>
+    </div>
+    <label>Squadra che alleni
+      <select name="squadra_id" required>
+        <option value="">Scegli…</option>
+        <% squadre.forEach((s) => { %><option value="<%= s.id %>" <%= String(v.squadra_id) === String(s.id) ? 'selected' : '' %>><%= s.nome %></option><% }) %>
+      </select>
+    </label>
+    <label>Cellulare <small>quello che hai lasciato alla società</small>
+      <input type="tel" name="telefono" value="<%= v.telefono || '' %>" autocomplete="tel" inputmode="tel" required></label>
+    <label>Scegli una password <small>almeno 8 caratteri</small>
+      <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Ripeti la password <input type="password" name="conferma" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn btn-primario btn-largo">Attiva ed entra</button>
+  </form>
+  <% } else { %>
+  <form method="post" action="/attiva/genitore" class="scheda modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <fieldset>
+      <legend>Tuo figlio</legend>
+      <div class="modulo">
+        <div class="campi campi-due">
+          <label>Nome <input name="figlio_nome" value="<%= v.figlio_nome || '' %>" required></label>
+          <label>Cognome <input name="figlio_cognome" value="<%= v.figlio_cognome || '' %>" required></label>
+        </div>
+        <label>Data di nascita <input type="date" name="data_nascita" value="<%= v.data_nascita || '' %>" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tu</legend>
+      <div class="modulo">
+        <div class="campi campi-due">
+          <label>Nome <input name="nome" value="<%= v.nome || '' %>" autocomplete="given-name" required></label>
+          <label>Cognome <input name="cognome" value="<%= v.cognome || '' %>" autocomplete="family-name" required></label>
+        </div>
+        <label>Cellulare <small>quello indicato all’iscrizione</small>
+          <input type="tel" name="telefono" value="<%= v.telefono || '' %>" autocomplete="tel" inputmode="tel" required></label>
+        <label>Scegli una password <small>almeno 8 caratteri</small>
+          <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Ripeti la password <input type="password" name="conferma" autocomplete="new-password" minlength="8" required></label>
+      </div>
+    </fieldset>
+    <button class="btn btn-primario btn-largo">Attiva ed entra</button>
+  </form>
+  <% } %>
+  <p class="tenue piccolo">Se i dati non vengono riconosciuti, scrivi alla segreteria: può darsi che in archivio manchi qualcosa.</p>
+</section>
+<%- include('partials/coda') %>

@@ -9,7 +9,7 @@
   <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
   <form method="post" action="/login" class="scheda modulo">
     <input type="hidden" name="_csrf" value="<%= csrf %>">
-    <label>Nome utente
+    <label>Nome utente <small>es. mario.rossi</small>
       <input name="username" value="<%= username %>" autocomplete="username" autocapitalize="none" required autofocus>
     </label>
     <label>Password
@@ -17,6 +17,7 @@
     </label>
     <button class="btn btn-primario btn-largo">Entra</button>
   </form>
+  <p><a class="btn btn-largo" href="/attiva">È la prima volta? Attiva il tuo accesso</a></p>
   <p class="tenue piccolo">Password dimenticata? Chiedi alla segreteria di reimpostarla.</p>
 </section>
 <%- include('partials/coda') %>

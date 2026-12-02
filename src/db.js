@@ -107,7 +107,8 @@ const COLONNE_SQUADRE = {
   aiutante: 'TEXT',
   orari: 'TEXT',
 };
-for (const [tabella, colonne] of [['giocatori', COLONNE_GIOCATORI], ['squadre', COLONNE_SQUADRE]]) {
+const COLONNE_UTENTI = { auto_attivato: 'INTEGER NOT NULL DEFAULT 0' };
+for (const [tabella, colonne] of [['giocatori', COLONNE_GIOCATORI], ['squadre', COLONNE_SQUADRE], ['utenti', COLONNE_UTENTI]]) {
   const presenti = db.prepare(`PRAGMA table_info(${tabella})`).all().map((c) => c.name);
   for (const [nome, tipo] of Object.entries(colonne)) {
     if (!presenti.includes(nome)) db.exec(`ALTER TABLE ${tabella} ADD COLUMN ${nome} ${tipo}`);

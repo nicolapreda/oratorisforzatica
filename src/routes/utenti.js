@@ -59,7 +59,7 @@ function numeroAdmin() {
 
 router.get('/', (req, res) => {
   const utenti = db.prepare(`
-    SELECT u.id, u.username, u.nome, u.email, u.telefono, u.ruolo, u.cambio_password,
+    SELECT u.id, u.username, u.nome, u.email, u.telefono, u.ruolo, u.cambio_password, u.auto_attivato, u.creato_il,
       (SELECT GROUP_CONCAT(s.nome, ', ') FROM allenatori_squadre a JOIN squadre s ON s.id = a.squadra_id WHERE a.utente_id = u.id) AS squadre,
       (SELECT GROUP_CONCAT(g.nome || ' ' || g.cognome, ', ') FROM genitori_giocatori gg JOIN giocatori g ON g.id = gg.giocatore_id WHERE gg.utente_id = u.id) AS figli
     FROM utenti u ORDER BY CASE u.ruolo WHEN 'admin' THEN 0 WHEN 'allenatore' THEN 1 ELSE 2 END, u.nome

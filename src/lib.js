@@ -96,7 +96,29 @@ function listaId(v) {
   return [].concat(v).map(intero).filter((n) => n !== null);
 }
 
+// --- confronto di nomi e telefoni per il primo accesso ---
+
+/** "D'Oleno  José" -> ['d', 'oleno', 'jose']: senza accenti, maiuscole e punteggiatura. */
+function parole(s) {
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+}
+
+/** Vero se tutte le parole del nome registrato compaiono in quello digitato (l'ordine non conta). */
+function nomeCorrisponde(registrato, digitato) {
+  const r = parole(registrato);
+  const d = new Set(parole(digitato));
+  return r.length > 0 && r.every((p) => d.has(p));
+}
+
+/** Solo cifre, senza prefisso italiano: "+39 333 12.34.567" -> "3331234567". */
+function soloCifre(tel) {
+  const c = String(tel || '').replace(/\D/g, '').replace(/^00/, '');
+  return c.length > 10 && c.startsWith('39') ? c.slice(2) : c;
+}
+
 module.exports = {
+  parole, nomeCorrisponde, soloCifre,
   GIORNI_PREAVVISO, TAGLIE, ARTICOLI, RUOLI, STATI_RICHIESTA, TIPI_EVENTO, PAGAMENTI,
   oggi, piuGiorni, giorniTra, fmtData, fmtGiorno, eta, statoVisita,
   testo, intero, data, ora, listaId,

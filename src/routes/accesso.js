@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { testo } = require('../lib');
+const { testo, data, intero, parole, nomeCorrisponde, soloCifre } = require('../lib');
 const { richiedeLogin } = require('../permessi');
 
 // Freno ai tentativi di accesso: 10 errori in 15 minuti per indirizzo IP.
@@ -38,7 +38,9 @@ router.post('/login', (req, res, next) => {
 
   if (bloccato(req.ip)) return errore('Troppi tentativi. Riprova tra qualche minuto.', 429);
 
-  const utente = db.prepare('SELECT id, password_hash FROM utenti WHERE username = ?').get(username);
+  // Si può entrare anche scrivendo "Nome Cognome" al posto di nome.cognome.
+  const utente = db.prepare('SELECT id, password_hash FROM utenti WHERE username = ?').get(username)
+    || db.prepare('SELECT id, password_hash FROM utenti WHERE username = ?').get(parole(username).join('.'));
   const ok = bcrypt.compareSync(password, utente ? utente.password_hash : HASH_FINTO);
   if (!utente || !ok) {
     registraErrore(req.ip);
@@ -51,6 +53,126 @@ router.post('/login', (req, res, next) => {
     req.session.utenteId = utente.id;
     res.redirect('/');
   });
+});
+
+// --- primo accesso: allenatori e genitori si attivano da soli ---
+// L'account nasce solo se i dati coincidono con quelli già registrati dalla società.
+// Oltre a nome e squadra (o nome e data di nascita del figlio), che molti conoscono,
+// serve il cellulare lasciato alla società: è l'unico dato davvero "privato".
+
+const NON_CORRISPONDE = 'I dati non corrispondono a quelli registrati in società. Controlla e riprova, oppure chiedi alla segreteria.';
+const MAX_GENITORI_PER_FIGLIO = 3;
+
+function squadreElenco() {
+  return db.prepare('SELECT id, nome FROM squadre ORDER BY nome').all();
+}
+
+function usernameLibero(nomeCompleto) {
+  const base = parole(nomeCompleto).join('.').slice(0, 36) || 'utente';
+  for (let i = 1; ; i++) {
+    const prova = i === 1 ? base : `${base}${i}`;
+    if (!db.prepare('SELECT 1 FROM utenti WHERE username = ?').get(prova)) return prova;
+  }
+}
+
+/** "mARIO de rossi" -> "Mario De Rossi" */
+function maiuscole(nome) {
+  return nome.toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, sep, l) => sep + l.toUpperCase());
+}
+
+function controllaPassword(nuova, conferma) {
+  if (String(nuova).length < 8) return 'La password deve avere almeno 8 caratteri.';
+  if (nuova !== conferma) return 'Le due password non coincidono.';
+  return null;
+}
+
+function mostraAttiva(req, res, tipo, errore = null, status = 200) {
+  res.status(status).render('attiva', { titolo: 'Primo accesso', tipo, errore, squadre: squadreElenco(), v: req.body || {} });
+}
+
+function entra(req, res, next, id, username) {
+  req.session.regenerate((err) => {
+    if (err) return next(err);
+    req.session.utenteId = id;
+    req.session.messaggio = `Account attivato. Il tuo nome utente è ${username}: segnatelo, ti serve per rientrare (insieme alla password).`;
+    res.redirect('/');
+  });
+}
+
+router.get('/attiva', (req, res) => {
+  if (req.user) return res.redirect('/');
+  mostraAttiva(req, res, req.query.tipo === 'allenatore' ? 'allenatore' : 'genitore');
+});
+
+router.post('/attiva/allenatore', (req, res, next) => {
+  if (req.user) return res.redirect('/');
+  const sbagliato = (msg = NON_CORRISPONDE, conta = true) => { if (conta) registraErrore(req.ip); mostraAttiva(req, res, 'allenatore', msg, 400); };
+  if (bloccato(req.ip)) return mostraAttiva(req, res, 'allenatore', 'Troppi tentativi. Riprova tra qualche minuto.', 429);
+
+  const nomeCompleto = maiuscole([testo(req.body.nome, 60), testo(req.body.cognome, 60)].filter(Boolean).join(' '));
+  const telefono = soloCifre(req.body.telefono);
+  const errPassword = controllaPassword(req.body.password, req.body.conferma);
+  if (parole(nomeCompleto).length < 2 || telefono.length < 8) return sbagliato('Compila nome, cognome e cellulare.', false);
+  if (errPassword) return sbagliato(errPassword, false);
+
+  const scelta = db.prepare('SELECT * FROM squadre WHERE id = ?').get(intero(req.body.squadra_id));
+  const eResponsabile = (sq) => String(sq.responsabile || '').split(',').some((n) => nomeCorrisponde(n, nomeCompleto))
+    && soloCifre(sq.telefono_responsabile) === telefono;
+  if (!scelta || !eResponsabile(scelta)) return sbagliato();
+
+  // Chi è responsabile di più squadre (stesso nome e stesso cellulare) le riceve tutte.
+  const sue = db.prepare('SELECT * FROM squadre').all().filter(eResponsabile);
+  const giaAttivo = db.prepare(`SELECT u.nome FROM utenti u JOIN allenatori_squadre a ON a.utente_id = u.id WHERE a.squadra_id = ?`)
+    .all(scelta.id).some((u) => nomeCorrisponde(u.nome, nomeCompleto));
+  if (giaAttivo) return sbagliato('Questo account è già stato attivato: torna alla pagina di accesso. Se hai dimenticato la password chiedi alla segreteria.', false);
+
+  const username = usernameLibero(nomeCompleto);
+  const id = db.transaction(() => {
+    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, ruolo, cambio_password, auto_attivato)
+                                            VALUES (?, ?, ?, ?, 'allenatore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeCompleto, telefono);
+    sue.forEach((sq) => db.prepare('INSERT INTO allenatori_squadre (utente_id, squadra_id) VALUES (?, ?)').run(lastInsertRowid, sq.id));
+    return lastInsertRowid;
+  })();
+  tentativi.delete(req.ip);
+  entra(req, res, next, id, username);
+});
+
+router.post('/attiva/genitore', (req, res, next) => {
+  if (req.user) return res.redirect('/');
+  const sbagliato = (msg = NON_CORRISPONDE, conta = true) => { if (conta) registraErrore(req.ip); mostraAttiva(req, res, 'genitore', msg, 400); };
+  if (bloccato(req.ip)) return mostraAttiva(req, res, 'genitore', 'Troppi tentativi. Riprova tra qualche minuto.', 429);
+
+  const figlio = [testo(req.body.figlio_nome, 60), testo(req.body.figlio_cognome, 60)].filter(Boolean).join(' ');
+  const nascita = data(req.body.data_nascita);
+  const nomeGenitore = maiuscole([testo(req.body.nome, 60), testo(req.body.cognome, 60)].filter(Boolean).join(' '));
+  const telefono = soloCifre(req.body.telefono);
+  const errPassword = controllaPassword(req.body.password, req.body.conferma);
+  if (parole(figlio).length < 2 || !nascita || parole(nomeGenitore).length < 2 || telefono.length < 8) return sbagliato('Compila tutti i campi.', false);
+  if (errPassword) return sbagliato(errPassword, false);
+
+  const stessoNome = (g) => nomeCorrisponde(`${g.nome} ${g.cognome}`, figlio) && nomeCorrisponde(figlio, `${g.nome} ${g.cognome}`);
+  const trovato = db.prepare('SELECT * FROM giocatori WHERE data_nascita = ?').all(nascita)
+    .find((g) => stessoNome(g) && soloCifre(g.telefono) === telefono);
+  if (!trovato) return sbagliato();
+
+  // Fratelli: stesso cognome e stesso cellulare registrato.
+  const figli = db.prepare('SELECT id, cognome, telefono FROM giocatori').all()
+    .filter((g) => soloCifre(g.telefono) === telefono && parole(g.cognome).join(' ') === parole(trovato.cognome).join(' '));
+  const collegati = db.prepare(`SELECT u.nome FROM utenti u JOIN genitori_giocatori gg ON gg.utente_id = u.id WHERE gg.giocatore_id = ?`).all(trovato.id);
+  if (collegati.some((u) => nomeCorrisponde(u.nome, nomeGenitore))) {
+    return sbagliato('Hai già attivato il tuo account: torna alla pagina di accesso. Se hai dimenticato la password chiedi alla segreteria.', false);
+  }
+  if (collegati.length >= MAX_GENITORI_PER_FIGLIO) return sbagliato('Per questo atleta ci sono già tutti gli accessi previsti: chiedi alla segreteria.', false);
+
+  const username = usernameLibero(nomeGenitore);
+  const id = db.transaction(() => {
+    const { lastInsertRowid } = db.prepare(`INSERT INTO utenti (username, password_hash, nome, telefono, ruolo, cambio_password, auto_attivato)
+                                            VALUES (?, ?, ?, ?, 'genitore', 0, 1)`).run(username, bcrypt.hashSync(req.body.password, 10), nomeGenitore, telefono);
+    figli.forEach((g) => db.prepare('INSERT INTO genitori_giocatori (utente_id, giocatore_id) VALUES (?, ?)').run(lastInsertRowid, g.id));
+    return lastInsertRowid;
+  })();
+  tentativi.delete(req.ip);
+  entra(req, res, next, id, username);
 });
 
 router.post('/logout', (req, res) => {
