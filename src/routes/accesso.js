@@ -280,13 +280,29 @@ router.get('/profilo', richiedeLogin, (req, res) => {
 
 router.post('/profilo/email', richiedeLogin, (req, res) => {
   const nuova = email(req.body.email);
+  const cellulare = soloCifre(req.body.telefono);
   const hash = db.prepare('SELECT password_hash FROM utenti WHERE id = ?').get(req.user.id).password_hash;
   let errore = null;
   if (!nuova) errore = 'Scrivi un indirizzo email valido.';
+  else if (cellulare.length < 8 || cellulare.length > 15) errore = 'Scrivi un numero di cellulare valido.';
   else if (!bcrypt.compareSync(String(req.body.attuale || ''), hash)) errore = 'La password non è corretta.';
   if (errore) return res.status(400).render('profilo', { titolo: 'Il mio profilo', errore: null, erroreEmail: errore });
-  db.prepare('UPDATE utenti SET email = ? WHERE id = ?').run(nuova, req.user.id);
-  req.session.messaggio = 'Email di recupero salvata.';
+  db.transaction(() => {
+    db.prepare('UPDATE utenti SET email = ?, telefono = ? WHERE id = ?').run(nuova, cellulare, req.user.id);
+    // Genitori: il cellulare è anche il numero di emergenza sulla scheda dei figli.
+    const figli = db.prepare(`SELECT g.id, g.genitore1_nome, g.genitore2_nome FROM giocatori g
+                              JOIN genitori_giocatori gg ON gg.giocatore_id = g.id WHERE gg.utente_id = ?`).all(req.user.id);
+    for (const g of figli) {
+      if (g.genitore2_nome && nomeCorrisponde(g.genitore2_nome, req.user.nome) && !(g.genitore1_nome && nomeCorrisponde(g.genitore1_nome, req.user.nome))) {
+        db.prepare('UPDATE giocatori SET genitore2_telefono = ? WHERE id = ?').run(cellulare, g.id);
+      } else if (!g.genitore1_nome || nomeCorrisponde(g.genitore1_nome, req.user.nome)) {
+        db.prepare('UPDATE giocatori SET genitore1_nome = ?, genitore1_telefono = ? WHERE id = ?').run(g.genitore1_nome || req.user.nome, cellulare, g.id);
+      } else if (!g.genitore2_nome) {
+        db.prepare('UPDATE giocatori SET genitore2_nome = ?, genitore2_telefono = ? WHERE id = ?').run(req.user.nome, cellulare, g.id);
+      }
+    }
+  })();
+  req.session.messaggio = 'Cellulare ed email salvati.';
   res.redirect(req.user.cambio_password ? '/profilo' : '/');
 });
 
@@ -303,7 +319,7 @@ router.post('/profilo', richiedeLogin, (req, res) => {
   db.prepare('UPDATE utenti SET password_hash = ?, cambio_password = 0 WHERE id = ?')
     .run(bcrypt.hashSync(String(nuova), 10), req.user.id);
   req.session.messaggio = 'Password aggiornata.';
-  res.redirect(req.user.email ? '/' : '/profilo');
+  res.redirect(req.user.email && req.user.telefono ? '/' : '/profilo');
 });
 
 router.sbloccaAccessi = () => tentativi.clear();

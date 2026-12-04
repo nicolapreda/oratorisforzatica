@@ -3,8 +3,8 @@
 <% if (user.cambio_password) { %>
   <p class="avviso avviso-ambra">Stai usando una password provvisoria: scegline una tua per continuare.</p>
 <% } %>
-<% if (!user.email) { %>
-  <p class="avviso avviso-ambra">Manca la tua email di recupero: inseriscila per continuare. Serve se un giorno dimentichi la password.</p>
+<% if (!user.email || !user.telefono) { %>
+  <p class="avviso avviso-ambra">Per continuare servono il tuo <strong>cellulare</strong> e la tua <strong>email</strong>. L’email serve se un giorno dimentichi la password<%= user.ruolo === 'genitore' ? '; il cellulare è il numero che l’allenatore chiama in caso di problemi' : '' %>.</p>
 <% } %>
 <div class="colonne">
   <section class="scheda">
@@ -14,20 +14,23 @@
       <div><dt>Nome utente</dt><dd><%= user.username %></dd></div>
       <div><dt>Ruolo</dt><dd><%= lib.RUOLI[user.ruolo] %></dd></div>
       <div><dt>Email</dt><dd><%= user.email || '—' %></dd></div>
-      <div><dt>Telefono</dt><dd><%= user.telefono || '—' %></dd></div>
+      <div><dt>Cellulare</dt><dd><%= user.telefono || '—' %></dd></div>
     </dl>
-    <p class="tenue piccolo">Per correggere nome o telefono scrivi alla segreteria.</p>
-    <h3>Email di recupero</h3>
+    <p class="tenue piccolo">Per correggere il nome scrivi alla segreteria.</p>
+    <h3>Cellulare ed email</h3>
     <% if (typeof erroreEmail !== 'undefined' && erroreEmail) { %><p class="errore" role="alert"><%= erroreEmail %></p><% } %>
     <form method="post" action="/profilo/email" class="modulo">
       <input type="hidden" name="_csrf" value="<%= csrf %>">
-      <label>Email
+      <label>Cellulare <% if (user.ruolo === 'genitore') { %><small>è il numero di emergenza: l’allenatore lo chiama se tuo figlio ha un problema</small><% } %>
+        <input type="tel" name="telefono" value="<%= user.telefono || '' %>" autocomplete="tel" inputmode="tel" maxlength="20" required>
+      </label>
+      <label>Email <small>serve per recuperare la password</small>
         <input type="email" name="email" value="<%= user.email || '' %>" autocomplete="email" autocapitalize="none" maxlength="120" required>
       </label>
       <label>La tua password <small>per conferma</small>
         <input type="password" name="attuale" autocomplete="current-password" required>
       </label>
-      <button class="btn btn-primario">Salva email</button>
+      <button class="btn btn-primario">Salva cellulare ed email</button>
     </form>
   </section>
   <section class="scheda">
