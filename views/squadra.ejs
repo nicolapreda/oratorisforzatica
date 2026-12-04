@@ -19,15 +19,15 @@
     <% if (!giocatori.length) { %>
       <p class="tenue">Nessun giocatore in questa squadra.</p>
     <% } else { %>
-      <div class="scorri"><table>
-        <thead><tr><th class="destra">N°</th><th>Giocatore</th><th>Taglia</th><th>Scadenza visita</th><th>Stato</th></tr></thead>
+      <div class="scorri"><table class="elenco">
+        <thead><tr><th class="destra">N°</th><th>Giocatore</th><th class="no-tel">Taglia</th><th class="no-tel">Scadenza visita</th><th>Stato</th></tr></thead>
         <tbody>
         <% giocatori.forEach((g) => { %>
           <tr>
-            <td class="destra cifre"><%= g.numero_maglia ?? '–' %></td>
-            <td><a href="/giocatori/<%= g.id %>"><%= g.cognome %> <%= g.nome %></a></td>
-            <td><%= g.taglia || '—' %></td>
-            <td class="cifre"><%= lib.fmtData(g.scadenza_visita) %></td>
+            <td class="destra cifre t-numero"><%= g.numero_maglia ?? '–' %></td>
+            <td><a href="/giocatori/<%= g.id %>"><%= g.cognome %> <%= g.nome %></a><small class="solo-tel"><%= [g.taglia && 'Taglia ' + g.taglia, g.scadenza_visita && 'scad. ' + lib.fmtData(g.scadenza_visita)].filter(Boolean).join(' · ') %></small></td>
+            <td class="no-tel"><%= g.taglia || '—' %></td>
+            <td class="cifre no-tel"><%= lib.fmtData(g.scadenza_visita) %></td>
             <td><%- include('partials/visita', { visita: g.visita }) %></td>
           </tr>
         <% }) %>
