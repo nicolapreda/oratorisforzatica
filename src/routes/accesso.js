@@ -6,9 +6,10 @@ const { testo, email, data, intero, parole, nomeCorrisponde, soloCifre } = requi
 const posta = require('../posta');
 const { richiedeLogin } = require('../permessi');
 
-// Freno ai tentativi di accesso: 10 errori in 15 minuti per indirizzo IP.
-const MAX_ERRORI = 10;
-const FINESTRA = 15 * 60 * 1000;
+// Freno ai tentativi di accesso: pensato solo per i programmi automatici, una persona non ci arriva.
+// 60 errori in 5 minuti per indirizzo IP.
+const MAX_ERRORI = 60;
+const FINESTRA = 5 * 60 * 1000;
 const tentativi = new Map();
 
 function bloccato(ip) {
