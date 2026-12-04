@@ -40,7 +40,7 @@ class SessioniSqlite extends session.Store {
 }
 db.prepare('DELETE FROM sessioni WHERE scade < ?').run(Date.now());
 
-const { menu, ICONE } = require('./src/menu');
+const { menu, haAltro, ICONE } = require('./src/menu');
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -83,6 +83,7 @@ app.use((req, res, next) => {
   res.locals.lib = lib;
   res.locals.menu = req.user ? menu(req.user.ruolo) : [];
   res.locals.icone = ICONE;
+  res.locals.haAltro = req.user ? haAltro(req.user.ruolo) : false;
   res.locals.haLogo = haLogo;
   res.locals.versione = versione;
   res.locals.messaggio = req.session.messaggio || null;

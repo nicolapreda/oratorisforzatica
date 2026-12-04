@@ -18,9 +18,18 @@ const ICONE = {
   '/profilo': '<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>',
 };
 
-const IN_BARRA = 4;
+// Barra in basso sul telefono, per ruolo. Quello che non è qui finisce nella pagina "Altro".
+// Il genitore ha poche sezioni: al posto di "Altro" trova direttamente "Profilo".
+const BARRA = {
+  admin: ['/', '/squadre', '/giocatori', '/calendario', '/campi', '/richieste'],
+  allenatore: ['/', '/squadre', '/calendario', '/richieste'],
+  genitore: ['/', '/calendario', '/richieste'],
+};
+const CORTI_RUOLO = { genitore: { '/': 'Home' }, allenatore: { '/giocatori': 'Tutti i giocatori' } };
 
 function menu(ruolo) {
-  return (VOCI[ruolo] || []).map(([href, nome], i) => ({ href, nome, corto: CORTI[nome] || nome, icona: ICONE[href], inBarra: i < IN_BARRA }));
+  const barra = BARRA[ruolo] || [];
+  return (VOCI[ruolo] || []).map(([href, nome]) => ({ href, nome, corto: CORTI_RUOLO[ruolo]?.[href] || CORTI[nome] || nome, icona: ICONE[href], inBarra: barra.includes(href) }));
 }
-module.exports = { menu, ICONE };
+const haAltro = (ruolo) => ruolo !== 'genitore';
+module.exports = { menu, haAltro, ICONE };

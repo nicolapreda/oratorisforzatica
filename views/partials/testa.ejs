@@ -27,12 +27,13 @@
     <% if (haLogo) { %><picture><source srcset="/logo-chiaro.png?v=<%= versione %>" media="(prefers-color-scheme: dark)"><img src="/logo.png?v=<%= versione %>" alt=""></picture><% } %>
     <span>U.S.O. Sforzatica<small>Gestionale sportivo</small></span>
   </a>
-  <nav class="menu" aria-label="Sezioni">
+  <nav class="menu<%= menu.filter((v) => v.inBarra).length >= 6 ? ' menu-fitta' : '' %>" aria-label="Sezioni">
     <span class="menu-titolo">Sezioni</span>
     <% menu.forEach((v) => { %>
       <a href="<%= v.href %>" class="<%= v.inBarra ? '' : 'voce-extra' %>" <%- attiva(v.href) ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- v.icona %></svg><span class="voce-lunga"><%= v.nome %></span><span class="voce-corta"><%= v.corto %></span></a>
     <% }) %>
-    <a href="/altro" class="voce-altro" <%- inAltro ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/altro'] %></svg><span>Altro</span></a>
+    <% if (haAltro) { %><a href="/altro" class="voce-altro" <%- inAltro ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/altro'] %></svg><span>Altro</span></a>
+    <% } else { %><a href="/profilo" class="voce-altro" <%- inAltro ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/profilo'] %></svg><span>Profilo</span></a><% } %>
   </nav>
   <div class="chi">
     <a href="/profilo" class="chi-nome"><%= user.nome %><small><%= lib.RUOLI[user.ruolo] %></small></a>
