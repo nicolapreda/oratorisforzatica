@@ -109,7 +109,7 @@ h1 .tenue, h2 .tenue { font-weight: 400; }
 .menu a:hover { background: var(--pannello-forte); color: var(--testo); }
 .menu a[aria-current] { background: var(--pannello-forte); color: var(--testo); box-shadow: inset 0 0 0 1px var(--linea); }
 .menu a svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.voce-corta, .solo-tel, .voce-altro, .solo-tel-blocco { display: none; }
+.voce-corta, .solo-tel, .menu a.voce-altro, .solo-tel-blocco { display: none; }
 .menu svg, .voci-grandi svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .voci-grandi { display: grid; padding: .3rem 1.05rem; }
 .voci-grandi a { display: flex; align-items: center; gap: .9rem; min-height: 64px; padding: .7rem 0; color: var(--testo); text-decoration: none; font-weight: 600; font-size: 1.08rem; border-bottom: 1px solid var(--velo); }
@@ -363,7 +363,7 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
   .menu a svg { width: 27px; height: 27px; }
   .menu a[aria-current] { background: transparent; box-shadow: none; color: var(--accento); }
   .menu a:hover { background: transparent; }
-  .menu .voce-extra { display: none; } .menu .voce-altro { display: flex; }
+  .menu a.voce-extra { display: none; } .menu a.voce-altro { display: flex; }
   .solo-tel-blocco { display: block; }
   .chi { display: none; }
   .lato { justify-content: center; }
