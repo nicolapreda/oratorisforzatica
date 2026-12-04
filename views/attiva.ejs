@@ -42,6 +42,15 @@
           <label>Cognome <input name="figlio_cognome" value="<%= v.figlio_cognome || '' %>" required></label>
         </div>
         <label>Data di nascita <input type="date" name="data_nascita" value="<%= v.data_nascita || '' %>" required></label>
+        <div class="campi campi-due sempre-due">
+          <label>Numero di maglia <input type="number" name="numero_maglia" value="<%= v.numero_maglia || '' %>" min="1" max="99" inputmode="numeric" required></label>
+          <label>Taglia della maglia
+            <select name="taglia" required>
+              <option value="">Scegli…</option>
+              <% lib.TAGLIE.forEach((t) => { %><option <%= v.taglia === t ? 'selected' : '' %>><%= t %></option><% }) %>
+            </select>
+          </label>
+        </div>
       </div>
     </fieldset>
     <fieldset>

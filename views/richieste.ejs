@@ -1,5 +1,45 @@
 <%- include('partials/testa') %>
 <h1>Richieste di materiale</h1>
+<% if (giocatori.length) { %>
+<details class="scheda gestione nuova-richiesta" <%= user.ruolo !== 'admin' || !richieste.length ? 'open' : '' %>>
+  <summary>Chiedi materiale <small class="tenue">calzettoni, maglia, tuta…</small></summary>
+  <form method="post" action="/richieste" class="modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <input type="hidden" name="da" value="richieste">
+    <% if (giocatori.length === 1) { %>
+      <input type="hidden" name="giocatore_id" value="<%= giocatori[0].id %>">
+      <p class="tenue">Per <strong><%= giocatori[0].nome %> <%= giocatori[0].cognome %></strong></p>
+    <% } else { %>
+      <label>Per chi
+        <select name="giocatore_id" required>
+          <option value="">Scegli…</option>
+          <% giocatori.forEach((g) => { %><option value="<%= g.id %>"><%= g.cognome %> <%= g.nome %><%= user.ruolo !== 'genitore' && g.squadra_nome ? ' · ' + g.squadra_nome : '' %></option><% }) %>
+        </select>
+      </label>
+    <% } %>
+    <label>Cosa serve
+      <select name="articolo" required id="articolo-scelta">
+        <option value="">Scegli…</option>
+        <% lib.ARTICOLI.forEach((a) => { %><option><%= a %></option><% }) %>
+        <option>Altro</option>
+      </select>
+    </label>
+    <label id="articolo-altro" hidden>Scrivi cosa serve <input name="articolo_altro" maxlength="80"></label>
+    <div class="campi campi-due sempre-due">
+      <label>Taglia
+        <select name="taglia">
+          <option value="">Non serve</option>
+          <% lib.TAGLIE.forEach((t) => { %><option <%= giocatori.length === 1 && giocatori[0].taglia === t ? 'selected' : '' %>><%= t %></option><% }) %>
+        </select>
+      </label>
+      <label>Quantità <input type="number" name="quantita" value="1" min="1" max="20" inputmode="numeric" required></label>
+    </div>
+    <label>Note <small>facoltative</small> <input name="note" maxlength="300"></label>
+    <button class="btn btn-primario">Invia richiesta</button>
+  </form>
+  <script src="/richieste.js?v=<%= versione %>" defer></script>
+</details>
+<% } %>
 <nav class="linguette" aria-label="Filtra per stato">
   <a href="/richieste" <%- !stato ? 'aria-current="page"' : '' %>>Tutte</a>
   <% Object.entries(lib.STATI_RICHIESTA).forEach(([k, v]) => { %>
@@ -9,7 +49,7 @@
 <% if (!richieste.length) { %>
   <section class="vuoto">
     <h2>Nessuna richiesta</h2>
-    <p class="tenue"><%= user.ruolo === 'genitore' ? 'Per chiedere materiale apri la scheda di tuo figlio.' : 'Le richieste si inviano dalla scheda del giocatore.' %></p>
+    <p class="tenue">Quando ne invii una, la trovi qui con la risposta della segreteria.</p>
   </section>
 <% } %>
 <div class="pila">

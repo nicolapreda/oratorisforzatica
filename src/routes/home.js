@@ -3,14 +3,10 @@ const db = require('../db');
 const { oggi, piuGiorni, statoVisita } = require('../lib');
 const { filtroGiocatori, filtroSquadre, squadreVisibili, squadreGestite } = require('../permessi');
 
+const { appuntamenti } = require('../agenda');
+
 function prossimiEventi(user, giorni) {
-  const f = filtroSquadre(squadreVisibili(user), 'a.squadra_id');
-  return db.prepare(`
-    SELECT a.*, s.nome AS squadra_nome FROM allenamenti a
-    JOIN squadre s ON s.id = a.squadra_id
-    WHERE ${f.sql} AND a.data BETWEEN ? AND ?
-    ORDER BY a.data, a.ora
-  `).all(...f.parametri, oggi(), piuGiorni(oggi(), giorni));
+  return appuntamenti(squadreVisibili(user), giorni);
 }
 
 router.get('/', (req, res) => {
@@ -71,7 +67,8 @@ router.get('/', (req, res) => {
     daSistemare,
     daVerificare: user.ruolo === 'admin' ? giocatori.filter((g) => g.certificato_da_verificare) : [],
     richieste,
-    eventi: prossimiEventi(user, 7),
+    // La segreteria vede tutte le squadre: bastano i prossimi giorni.
+    eventi: prossimiEventi(user, user.ruolo === 'admin' ? 2 : 7).slice(0, 12),
   });
 });
 

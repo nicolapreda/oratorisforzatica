@@ -57,7 +57,7 @@ router.get('/:id', staff, (req, res, next) => {
     SELECT u.nome, u.telefono, u.email FROM allenatori_squadre a
     JOIN utenti u ON u.id = a.utente_id WHERE a.squadra_id = ? ORDER BY u.nome
   `).all(squadra.id);
-  const eventi = db.prepare('SELECT * FROM allenamenti WHERE squadra_id = ? AND data >= ? ORDER BY data, ora LIMIT 6').all(squadra.id, oggi());
+  const eventi = require('../agenda').appuntamenti([squadra.id], 14, 6);
 
   res.render('squadra', { titolo: squadra.nome, squadra, giocatori, allenatori, eventi });
 });

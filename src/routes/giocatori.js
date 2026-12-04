@@ -146,7 +146,7 @@ router.get('/:id', (req, res, next) => {
       WHERE r.giocatore_id = ? ORDER BY r.creata_il DESC
     `).all(giocatore.id),
     eventi: giocatore.squadra_id
-      ? db.prepare('SELECT * FROM allenamenti WHERE squadra_id = ? AND data >= ? ORDER BY data, ora LIMIT 4').all(giocatore.squadra_id, oggi())
+      ? require('../agenda').appuntamenti([giocatore.squadra_id], 14, 4)
       : [],
     // Contatti dei genitori e note interne: solo per admin e allenatori.
     genitori: eStaff

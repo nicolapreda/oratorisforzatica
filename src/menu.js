@@ -21,7 +21,7 @@ const ICONE = {
 // Barra in basso sul telefono, per ruolo. Quello che non è qui finisce nella pagina "Altro".
 // Il genitore ha poche sezioni: al posto di "Altro" trova direttamente "Profilo".
 const BARRA = {
-  admin: ['/', '/squadre', '/giocatori', '/calendario', '/campi', '/richieste'],
+  admin: ['/', '/squadre', '/giocatori', '/campi', '/richieste'],
   allenatore: ['/', '/squadre', '/calendario', '/richieste'],
   genitore: ['/', '/calendario', '/richieste'],
 };

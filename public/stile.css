@@ -66,6 +66,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--testo);
@@ -352,6 +353,9 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .vedi-come-scheda h2, .vedi-come-scheda p { margin: 0; }
 .vedi-come-scheda form + form { padding-top: 1rem; border-top: 1px solid var(--velo); }
 
+.nuova-richiesta { margin: 0 0 1rem; }
+.nuova-richiesta[open] summary { margin-bottom: 1rem; }
+
 /* --- telefono (in fondo al file, così vince sulle regole generali) --- */
 @media (max-width: 900px) {
   /* Telefono: testata sottile in alto, menu fisso in basso come nelle app. */
@@ -396,6 +400,7 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
   .azioni .btn { flex: 1 1 auto; }
   .linguette { display: flex; }
   .campi-due { grid-template-columns: 1fr; }
+  .campi-due.sempre-due { grid-template-columns: 1fr 1fr; }
   /* Scritte un po' più grandi e moduli in colonna: un campo per riga, tasto largo sotto. */
   body { font-size: 17px; }
   label { font-size: .95rem; } label small { font-size: .85rem; }

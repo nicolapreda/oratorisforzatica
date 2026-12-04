@@ -2,7 +2,7 @@ const router = require('express').Router();
 const crypto = require('node:crypto');
 const bcrypt = require('bcryptjs');
 const db = require('../db');
-const { testo, email, data, intero, parole, nomeCorrisponde, soloCifre } = require('../lib');
+const { testo, email, data, intero, parole, nomeCorrisponde, soloCifre, TAGLIE } = require('../lib');
 const posta = require('../posta');
 const { richiedeLogin } = require('../permessi');
 
@@ -153,6 +153,10 @@ router.post('/attiva/genitore', (req, res, next) => {
   const telefono = soloCifre(req.body.telefono);
   const errPassword = controllaPassword(req.body.password, req.body.conferma);
   if (parole(figlio).length < 2 || !nascita || parole(nomeGenitore).length < 2 || telefono.length < 8) return sbagliato('Compila tutti i campi.', false);
+  const maglia = Number(req.body.numero_maglia);
+  const taglia = TAGLIE.includes(req.body.taglia) ? req.body.taglia : null;
+  if (!Number.isInteger(maglia) || maglia < 1 || maglia > 99) return sbagliato('Indica il numero di maglia di tuo figlio (da 1 a 99).', false);
+  if (!taglia) return sbagliato('Scegli la taglia della maglia di tuo figlio.', false);
 
   // Secondo genitore: obbligatorio, a meno che la famiglia dichiari che ce n'è uno solo.
   const soloUno = req.body.solo_uno === '1';
@@ -189,6 +193,8 @@ router.post('/attiva/genitore', (req, res, next) => {
     // I contatti di emergenza finiscono sulla scheda di ogni figlio: li vedono gli allenatori.
     figli.forEach((g) => db.prepare(`UPDATE giocatori SET genitore1_nome = ?, genitore1_telefono = ?, genitore2_nome = ?, genitore2_telefono = ? WHERE id = ?`)
       .run(nomeGenitore, telefono, nomeSecondo, telefonoSecondo, g.id));
+    // Numero e taglia della maglia: dichiarati dal genitore per il figlio indicato.
+    db.prepare('UPDATE giocatori SET numero_maglia = ?, taglia = ? WHERE id = ?').run(maglia, taglia, trovato.id);
     return lastInsertRowid;
   })();
   tentativi.delete(req.ip);

@@ -3,22 +3,22 @@ const db = require('../db');
 const { testo, intero, data, ora, oggi, TIPI_EVENTO } = require('../lib');
 const { richiedeRuolo, squadreVisibili, squadreGestite, puoGestireSquadra, filtroSquadre } = require('../permessi');
 
+const { appuntamenti, gareInCasa } = require('../agenda');
+
 const staff = richiedeRuolo('admin', 'allenatore');
 
 function pagina(req, res, { errore = null, bozza = {}, status = 200 } = {}) {
-  const f = filtroSquadre(squadreVisibili(req.user), 'a.squadra_id');
-  const eventi = db.prepare(`
-    SELECT a.*, s.nome AS squadra_nome FROM allenamenti a
-    JOIN squadre s ON s.id = a.squadra_id
-    WHERE ${f.sql} AND a.data >= ? ORDER BY a.data, a.ora LIMIT 200
-  `).all(...f.parametri, oggi());
+  // Tre settimane per chi segue poche squadre; una per la segreteria, che le vede tutte.
+  const visibili = squadreVisibili(req.user);
+  const eventi = appuntamenti(visibili, visibili === null ? 7 : 21);
+  const gare = gareInCasa(visibili);
 
   let squadre = [];
   if (req.user.ruolo !== 'genitore') {
     const fs = filtroSquadre(squadreGestite(req.user), 'id');
     squadre = db.prepare(`SELECT id, nome FROM squadre WHERE ${fs.sql} ORDER BY nome`).all(...fs.parametri);
   }
-  res.status(status).render('calendario', { titolo: 'Calendario', eventi, squadre, errore, bozza });
+  res.status(status).render('calendario', { titolo: 'Calendario', eventi, gare, squadre, errore, bozza });
 }
 
 router.get('/', (req, res) => pagina(req, res));

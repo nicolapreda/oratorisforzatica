@@ -18,7 +18,11 @@ router.get('/', (req, res) => {
     WHERE ${f.sql} ${stato ? 'AND r.stato = ?' : ''}
     ORDER BY (r.stato = 'in_attesa') DESC, r.creata_il DESC LIMIT 300
   `).all(...f.parametri, ...(stato ? [stato] : []));
-  res.render('richieste', { titolo: 'Richieste di materiale', richieste, stato });
+  const giocatori = db.prepare(`
+    SELECT g.id, g.nome, g.cognome, g.taglia, s.nome AS squadra_nome FROM giocatori g
+    LEFT JOIN squadre s ON s.id = g.squadra_id WHERE ${f.sql} ORDER BY g.cognome, g.nome
+  `).all(...f.parametri);
+  res.render('richieste', { titolo: 'Richieste di materiale', richieste, stato, giocatori });
 });
 
 // Chiunque veda la scheda di un giocatore può chiedere materiale per lui.
@@ -26,16 +30,18 @@ router.post('/', (req, res, next) => {
   const giocatore = db.prepare('SELECT * FROM giocatori WHERE id = ?').get(intero(req.body.giocatore_id));
   if (!puoVedereGiocatore(req.user, giocatore)) return next(Object.assign(new Error('Giocatore non trovato'), { status: 404 }));
 
-  const articolo = testo(req.body.articolo, 80);
+  const torna = req.body.da === 'richieste' ? '/richieste' : `/giocatori/${giocatore.id}#richieste`;
+  // "Altro": l'articolo si scrive a mano.
+  const articolo = testo(req.body.articolo === 'Altro' ? req.body.articolo_altro : req.body.articolo, 80);
   const quantita = intero(req.body.quantita) || 1;
   if (!articolo || quantita < 1 || quantita > 20) {
     req.session.messaggio = 'Richiesta non inviata: indica l’articolo e una quantità da 1 a 20.';
-    return res.redirect(`/giocatori/${giocatore.id}#richieste`);
+    return res.redirect(torna);
   }
   db.prepare(`INSERT INTO richieste (giocatore_id, utente_id, articolo, taglia, quantita, note) VALUES (?, ?, ?, ?, ?, ?)`)
     .run(giocatore.id, req.user.id, articolo, TAGLIE.includes(req.body.taglia) ? req.body.taglia : null, quantita, testo(req.body.note, 300));
   req.session.messaggio = 'Richiesta inviata alla segreteria.';
-  res.redirect(`/giocatori/${giocatore.id}#richieste`);
+  res.redirect(torna);
 });
 
 router.post('/:id/stato', richiedeRuolo('admin'), (req, res, next) => {

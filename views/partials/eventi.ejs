@@ -10,7 +10,7 @@
         <strong><%= lib.TIPI_EVENTO[e.tipo] %><% if (mostraSquadra) { %> · <%= e.squadra_nome %><% } %></strong>
         <span><%= [e.luogo, e.note].filter(Boolean).join(' — ') || 'Nessun dettaglio' %></span>
       </div>
-      <% if (puoEliminare) { %>
+      <% if (puoEliminare && e.id) { %>
         <form method="post" action="/calendario/<%= e.id %>/elimina" onsubmit="return confirm('Eliminare questo appuntamento?')">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <button class="btn btn-piccolo btn-fantasma" aria-label="Elimina appuntamento del <%= lib.fmtData(e.data) %>">Elimina</button>

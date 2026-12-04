@@ -3,16 +3,26 @@
 <% const staff = user.ruolo !== 'genitore'; %>
 <div class="<%= staff ? 'colonne colonne-larga' : '' %>">
   <section class="scheda">
-    <h2>In programma</h2>
+    <h2>Prossimi allenamenti e partite</h2>
+    <p class="tenue piccolo"><%= user.ruolo === 'admin' ? 'I prossimi 7 giorni di tutte le squadre.' : 'Le prossime tre settimane.' %> Gli allenamenti fissi arrivano dagli orari dei campi.</p>
     <% if (!eventi.length) { %>
       <p class="tenue">Nessun allenamento o partita in programma.</p>
     <% } else { %>
       <%- include('partials/eventi', { eventi, mostraSquadra: true, puoEliminare: staff }) %>
     <% } %>
+    <% if (gare.length) { %>
+      <h3>Partite in casa: orari fissi</h3>
+      <ul class="lista">
+        <% gare.forEach((g) => { %>
+          <li><div><strong><%= lib.GIORNI[g.giorno - 1] %> <%= g.ora_inizio %>–<%= g.ora_fine %><%= g.turno ? ` · turno ${g.turno}` : '' %></strong><span><%= g.squadra_nome %> · <%= g.campo %></span></div></li>
+        <% }) %>
+      </ul>
+      <p class="tenue piccolo">Le date precise delle partite le comunica l'allenatore.</p>
+    <% } %>
   </section>
   <% if (staff) { %>
     <section class="scheda">
-      <h2>Aggiungi</h2>
+      <h2>Aggiungi una partita o un appuntamento</h2>
       <% if (errore) { %><p class="errore" role="alert"><%= errore %></p><% } %>
       <% if (!squadre.length) { %>
         <p class="tenue">Prima serve almeno una squadra.</p>
