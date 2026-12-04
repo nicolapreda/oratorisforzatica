@@ -1,0 +1,13 @@
+<%- include('partials/testa') %>
+<h1>Altro</h1>
+<nav class="scheda voci-grandi" aria-label="Altre sezioni">
+  <% menu.filter((v) => !v.inBarra).forEach((v) => { %>
+    <a href="<%= v.href %>"><svg viewBox="0 0 24 24" aria-hidden="true"><%- v.icona %></svg><span><%= v.nome %></span><b aria-hidden="true">›</b></a>
+  <% }) %>
+  <a href="/profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/profilo'] %></svg><span>Il mio profilo e la password<small><%= user.nome %> · <%= lib.RUOLI[user.ruolo] %></small></span><b aria-hidden="true">›</b></a>
+</nav>
+<form method="post" action="/logout" class="esci-grande">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="btn btn-largo">Esci dal gestionale</button>
+</form>
+<%- include('partials/coda') %>

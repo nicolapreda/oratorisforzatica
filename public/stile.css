@@ -109,67 +109,20 @@ h1 .tenue, h2 .tenue { font-weight: 400; }
 .menu a:hover { background: var(--pannello-forte); color: var(--testo); }
 .menu a[aria-current] { background: var(--pannello-forte); color: var(--testo); box-shadow: inset 0 0 0 1px var(--linea); }
 .menu a svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.voce-corta, .solo-tel { display: none; }
+.voce-corta, .solo-tel, .voce-altro, .solo-tel-blocco { display: none; }
+.menu svg, .voci-grandi svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.voci-grandi { display: grid; padding: .3rem 1.05rem; }
+.voci-grandi a { display: flex; align-items: center; gap: .9rem; min-height: 64px; padding: .7rem 0; color: var(--testo); text-decoration: none; font-weight: 600; font-size: 1.08rem; border-bottom: 1px solid var(--velo); }
+.voci-grandi a:last-child { border-bottom: 0; }
+.voci-grandi svg { width: 28px; height: 28px; flex: none; stroke: var(--accento); }
+.voci-grandi span { flex: 1; } .voci-grandi small { display: block; font-weight: 400; font-size: .85rem; color: var(--tenue); }
+.voci-grandi b { color: var(--tenue); font-size: 1.5rem; font-weight: 400; }
+.esci-grande { margin-top: 1rem; }
 .chi { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem .5rem 0; border-top: 1px solid var(--linea); }
 .chi-nome { color: var(--testo); text-decoration: none; font-size: .92rem; font-weight: 600; line-height: 1.25; min-width: 0; }
 .chi-nome small { display: block; color: var(--tenue); font-weight: 400; }
 .pagina { width: 100%; max-width: 1180px; margin: 0 auto; padding: 2rem 2rem 4rem; }
 .pagina-stretta { max-width: 430px; padding: 12vh 1rem 3rem; }
-@media (max-width: 900px) {
-  /* Telefono: testata sottile in alto, menu fisso in basso come nelle app. */
-  .app { display: block; min-height: 0; }
-  .lato { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem;
-    padding: calc(.55rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .55rem max(1rem, env(safe-area-inset-left));
-    border-right: 0; border-bottom: 1px solid var(--linea); background: var(--barra-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .marchio { padding: 0; min-width: 0; } .marchio img { width: 36px; height: 36px; } .marchio small { display: none; }
-  .marchio span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .menu {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 0; justify-content: space-around;
-    padding: .3rem max(.25rem, env(safe-area-inset-right)) calc(.3rem + env(safe-area-inset-bottom)) max(.25rem, env(safe-area-inset-left));
-    background: var(--barra-piena); border-top: 1px solid var(--linea);
-    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
-    overflow-x: auto; scrollbar-width: none;
-  }
-  .menu::-webkit-scrollbar { display: none; }
-  .menu-titolo { display: none; }
-  .menu a { flex: 1 1 0; min-width: 3.1rem; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .4rem .1rem .3rem; border-radius: 14px; font-size: .66rem; font-weight: 600; letter-spacing: -0.01em; color: var(--tenue); }
-  .menu a svg { width: 24px; height: 24px; }
-  .menu a[aria-current] { background: transparent; box-shadow: none; color: var(--testo); }
-  .menu a[aria-current] svg { stroke: var(--accento); }
-  .menu a:hover { background: transparent; }
-  .voce-lunga { display: none; } .voce-corta { display: block; }
-  .chi { border: 0; padding: 0; flex: none; }
-  .chi-nome { text-align: right; font-size: .85rem; }
-  .pagina { padding: 1.1rem max(1rem, env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
-  .pagina-stretta { padding-top: calc(8vh + env(safe-area-inset-top)); padding-bottom: 3rem; }
-  h1 { font-size: 1.55rem; margin-bottom: .9rem; }
-  .scheda { padding: 1.05rem; border-radius: 20px; }
-  .scorri { margin: 0 -1.05rem; padding: 0 1.05rem; }
-  .btn { min-height: 46px; } .btn-piccolo { min-height: 40px; padding: .4rem .85rem; }
-  input, select, textarea { min-height: 48px; }
-  .testata .btn { flex: 1 1 auto; }
-  .numeri { grid-template-columns: 1fr 1fr; gap: .65rem; }
-  .numero { min-height: 96px; padding: .85rem .95rem; } .numero strong { font-size: 2.1rem; }
-  .dati > div { flex-wrap: wrap; gap: .1rem 1rem; }
-  .filtri label { flex: 1 1 140px; max-width: none; } .filtri .btn { flex: 1 1 100%; }
-  .azioni .btn { flex: 1 1 auto; }
-  .linguette { display: flex; }
-  .campi-due { grid-template-columns: 1fr; }
-  /* Elenchi: nome e stato, il resto in piccolo sotto il nome; niente scorrimento di lato. */
-  .elenco .no-tel { display: none; }
-  .elenco thead { display: none; }
-  .elenco td { padding: .75rem .6rem .75rem 0; }
-  .elenco td:last-child { text-align: right; width: 1%; white-space: nowrap; }
-  .elenco td a { display: block; }
-  .elenco .t-numero { width: 2.2rem; color: var(--tenue); text-align: left; }
-  .solo-tel { display: block; color: var(--tenue); font-size: .82rem; font-weight: 400; margin-top: .1rem; }
-}
-/* Aperta dalla schermata Home (senza barre del browser): niente rimbalzi e selezioni involontarie. */
-@media (display-mode: standalone) {
-  body { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  input, textarea, .dati dd, .note, td, .chiama strong { -webkit-user-select: text; user-select: text; }
-}
-
 /* --- pannelli --- */
 .briciole { font-size: .9rem; margin-bottom: .35rem; color: var(--tenue); }
 .testata { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; margin-bottom: 1.1rem; }
@@ -369,7 +322,7 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
   .orario thead { display: none; }
   .orario, .orario tbody, .orario tr, .orario th, .orario td { display: block; width: auto; }
   .orario tbody th[scope=row] { border: 0; padding: 1rem 0 0; font-size: 1.05rem; }
-  .orario tbody th small { display: inline; }
+  .orario tbody th small { display: inline; white-space: nowrap; }
   .orario td { padding: .2rem 0; border: 0; }
   .orario td::before { content: attr(data-campo); display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--tenue); margin-top: .5rem; }
   .libero { padding: .2rem 0; }
@@ -388,3 +341,66 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .con-occhio input { width: 100%; padding-right: 5.6rem; }
 .occhio { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); font: inherit; font-size: .8rem; font-weight: 600; padding: .35rem .65rem; min-height: 34px; border-radius: 9px; border: 1px solid var(--linea); background: var(--pannello-forte); color: var(--testo); cursor: pointer; }
 .occhio:hover { background: var(--velo-forte); }
+
+/* --- telefono (in fondo al file, così vince sulle regole generali) --- */
+@media (max-width: 900px) {
+  /* Telefono: testata sottile in alto, menu fisso in basso come nelle app. */
+  .app { display: block; min-height: 0; }
+  .lato { position: sticky; top: 0; z-index: 10; height: auto; flex-direction: row; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: calc(.55rem + env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .55rem max(1rem, env(safe-area-inset-left));
+    border-right: 0; border-bottom: 1px solid var(--linea); background: var(--barra-piena); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .marchio { padding: 0; min-width: 0; } .marchio img { width: 36px; height: 36px; } .marchio small { display: none; }
+  .marchio span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .menu {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; gap: 0; justify-content: space-around;
+    padding: .3rem max(.25rem, env(safe-area-inset-right)) calc(.3rem + env(safe-area-inset-bottom)) max(.25rem, env(safe-area-inset-left));
+    background: var(--barra-piena); border-top: 1px solid var(--linea);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+    }
+  .menu-titolo { display: none; }
+  .menu a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .45rem .1rem .35rem; border-radius: 14px; font-size: .78rem; font-weight: 600; color: var(--tenue); }
+  .menu a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .menu a svg { width: 27px; height: 27px; }
+  .menu a[aria-current] { background: transparent; box-shadow: none; color: var(--accento); }
+  .menu a:hover { background: transparent; }
+  .menu .voce-extra { display: none; } .menu .voce-altro { display: flex; }
+  .solo-tel-blocco { display: block; }
+  .chi { display: none; }
+  .lato { justify-content: center; }
+  .voce-lunga { display: none; } .voce-corta { display: block; }
+  .pagina { padding: 1.1rem max(1rem, env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+  .pagina-stretta { padding-top: calc(8vh + env(safe-area-inset-top)); padding-bottom: 3rem; }
+  h1 { font-size: 1.55rem; margin-bottom: .9rem; }
+  .scheda { padding: 1.05rem; border-radius: 20px; }
+  .scorri { margin: 0 -1.05rem; padding: 0 1.05rem; }
+  .btn { min-height: 46px; } .btn-piccolo { min-height: 40px; padding: .4rem .85rem; }
+  input, select, textarea { min-height: 48px; }
+  .testata .btn { flex: 1 1 auto; }
+  .numeri { grid-template-columns: 1fr 1fr; gap: .65rem; }
+  .numero { min-height: 96px; padding: .85rem .95rem; } .numero strong { font-size: 2.1rem; }
+  .dati > div { flex-wrap: wrap; gap: .1rem 1rem; }
+  .filtri label { flex: 1 1 140px; max-width: none; } .filtri .btn { flex: 1 1 100%; }
+  .azioni .btn { flex: 1 1 auto; }
+  .linguette { display: flex; }
+  .campi-due { grid-template-columns: 1fr; }
+  /* Scritte un po' più grandi e moduli in colonna: un campo per riga, tasto largo sotto. */
+  body { font-size: 17px; }
+  label { font-size: .95rem; } label small { font-size: .85rem; }
+  .tenue.piccolo, .piccolo { font-size: .9rem; }
+  .modulo-riga { display: grid; gap: .9rem; }
+  .modulo-riga .btn, .modulo .btn-primario { width: 100%; }
+  .stato { font-size: .85rem; padding: .3rem .7rem; }
+  /* Elenchi: nome e stato, il resto in piccolo sotto il nome; niente scorrimento di lato. */
+  .elenco .no-tel { display: none; }
+  .elenco thead { display: none; }
+  .elenco td { padding: .75rem .6rem .75rem 0; }
+  .elenco td:last-child { text-align: right; width: 1%; white-space: nowrap; }
+  .elenco td a { display: block; }
+  .elenco .t-numero { width: 2.2rem; color: var(--tenue); text-align: left; }
+  .solo-tel { display: block; color: var(--tenue); font-size: .82rem; font-weight: 400; margin-top: .1rem; }
+}
+/* Aperta dalla schermata Home (senza barre del browser): niente rimbalzi e selezioni involontarie. */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, .dati dd, .note, td, .chiama strong { -webkit-user-select: text; user-select: text; }
+}

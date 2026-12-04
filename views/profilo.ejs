@@ -48,4 +48,8 @@
     </form>
   </section>
 </div>
+<form method="post" action="/logout" class="esci-grande solo-tel-blocco">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="btn btn-largo">Esci dal gestionale</button>
+</form>
 <%- include('partials/coda') %>

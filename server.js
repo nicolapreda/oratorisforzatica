@@ -40,6 +40,7 @@ class SessioniSqlite extends session.Store {
 }
 db.prepare('DELETE FROM sessioni WHERE scade < ?').run(Date.now());
 
+const { menu, ICONE } = require('./src/menu');
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -80,6 +81,8 @@ app.use((req, res, next) => {
   res.locals.csrf = req.session.csrf;
   res.locals.percorso = req.path;
   res.locals.lib = lib;
+  res.locals.menu = req.user ? menu(req.user.ruolo) : [];
+  res.locals.icone = ICONE;
   res.locals.haLogo = haLogo;
   res.locals.versione = versione;
   res.locals.messaggio = req.session.messaggio || null;
@@ -112,6 +115,9 @@ app.use((req, res, next) => {
   if ((req.user.cambio_password || !req.user.email) && !req.path.startsWith('/profilo')) return res.redirect('/profilo');
   next();
 });
+
+// Sul telefono: le sezioni che non stanno nella barra in basso, il profilo e l'uscita.
+app.get('/altro', (req, res) => res.render('altro', { titolo: 'Altro' }));
 
 app.use(require('./src/routes/home'));
 app.use('/squadre', require('./src/routes/squadre'));
