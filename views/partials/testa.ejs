@@ -7,6 +7,12 @@
   <meta name="theme-color" content="#0c0f15">
   <title><%= titolo %> · U.S.O. Sforzatica</title>
   <% if (haLogo) { %><link rel="icon" href="/logo.png?v=<%= versione %>"><% } %>
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/icona-apple.png?v=<%= versione %>">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="USO Sforzatica">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="/stile.css?v=<%= versione %>">
 </head>
 <body>
