@@ -22,23 +22,24 @@ function richiedeRuolo(...ruoli) {
 function squadreGestite(user) {
   if (user.ruolo === 'admin') return null;
   if (user.ruolo === 'allenatore') {
+    if (user.anteprima) return user.anteprima.squadre || [];
     return db.prepare('SELECT squadra_id FROM allenatori_squadre WHERE utente_id = ?').all(user.id).map((r) => r.squadra_id);
   }
   return [];
 }
 
 function figli(user) {
+  if (user.anteprima) return user.anteprima.figli || [];
   return db.prepare('SELECT giocatore_id FROM genitori_giocatori WHERE utente_id = ?').all(user.id).map((r) => r.giocatore_id);
 }
 
 /** Squadre di cui l'utente può vedere il calendario (i genitori: quelle dei figli). */
 function squadreVisibili(user) {
   if (user.ruolo !== 'genitore') return squadreGestite(user);
-  return db.prepare(`
-    SELECT DISTINCT g.squadra_id FROM giocatori g
-    JOIN genitori_giocatori gg ON gg.giocatore_id = g.id
-    WHERE gg.utente_id = ? AND g.squadra_id IS NOT NULL
-  `).all(user.id).map((r) => r.squadra_id);
+  const ids = figli(user);
+  if (!ids.length) return [];
+  return db.prepare(`SELECT DISTINCT squadra_id FROM giocatori WHERE squadra_id IS NOT NULL AND id IN (${ids.map(() => '?').join(',')})`)
+    .all(...ids).map((r) => r.squadra_id);
 }
 
 function puoGestireSquadra(user, squadraId) {

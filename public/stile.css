@@ -342,6 +342,16 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
 .occhio { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); font: inherit; font-size: .8rem; font-weight: 600; padding: .35rem .65rem; min-height: 34px; border-radius: 9px; border: 1px solid var(--linea); background: var(--pannello-forte); color: var(--testo); cursor: pointer; }
 .occhio:hover { background: var(--velo-forte); }
 
+/* --- anteprima "vedi come" --- */
+.anteprima { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .75rem 1rem; margin-bottom: 1rem; border-radius: 16px; background: var(--viola); color: var(--scuro); position: sticky; top: .75rem; z-index: 5; }
+.anteprima p { margin: 0; flex: 1 1 200px; }
+.anteprima strong { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; }
+.anteprima .btn { background: var(--scuro); color: #fff; border-color: var(--scuro); }
+.vedi-come { font-size: .85rem; padding: 0 .75rem; }
+.vedi-come-scheda { margin-top: 1rem; display: grid; gap: 1rem; }
+.vedi-come-scheda h2, .vedi-come-scheda p { margin: 0; }
+.vedi-come-scheda form + form { padding-top: 1rem; border-top: 1px solid var(--velo); }
+
 /* --- telefono (in fondo al file, così vince sulle regole generali) --- */
 @media (max-width: 900px) {
   /* Telefono: testata sottile in alto, menu fisso in basso come nelle app. */
@@ -367,7 +377,8 @@ legend { padding: 0; font-size: .75rem; text-transform: uppercase; letter-spacin
   .menu-fitta a { font-size: .6rem; letter-spacing: -0.02em; } .menu-fitta a svg { width: 25px; height: 25px; }
   .menu a.voce-extra { display: none; } .menu a.voce-altro { display: flex; }
   .solo-tel-blocco { display: block; }
-  .chi { display: none; }
+  .chi, .vedi-come { display: none; }
+  .anteprima { position: static; }
   .lato { justify-content: center; }
   .voce-lunga { display: none; } .voce-corta { display: block; }
   .pagina { padding: 1.1rem max(1rem, env(safe-area-inset-right)) calc(6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }

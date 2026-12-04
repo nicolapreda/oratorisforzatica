@@ -35,6 +35,7 @@
     <% if (haAltro) { %><a href="/altro" class="voce-altro" <%- inAltro ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/altro'] %></svg><span>Altro</span></a>
     <% } else { %><a href="/profilo" class="voce-altro" <%- inAltro ? 'aria-current="page"' : '' %>><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/profilo'] %></svg><span>Profilo</span></a><% } %>
   </nav>
+  <% if (user.puoAnteprima && !user.anteprima) { %><a class="vedi-come" href="/altro">Vedi come allenatore o genitore</a><% } %>
   <div class="chi">
     <a href="/profilo" class="chi-nome"><%= user.nome %><small><%= lib.RUOLI[user.ruolo] %></small></a>
     <form method="post" action="/logout">
@@ -45,4 +46,11 @@
 </header>
 <% } %>
 <main class="<%= user ? 'pagina' : 'pagina pagina-stretta' %>">
+<% if (user && user.anteprima) { %>
+  <form method="post" action="/anteprima" class="anteprima">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <p><strong>Anteprima</strong> Stai vedendo come <%= user.anteprima.descrizione %>.</p>
+    <button class="btn btn-piccolo">Torna amministratore</button>
+  </form>
+<% } %>
 <% if (messaggio) { %><p class="avviso" role="status"><%= messaggio %></p><% } %>

@@ -6,6 +6,26 @@
   <% }) %>
   <a href="/profilo"><svg viewBox="0 0 24 24" aria-hidden="true"><%- icone['/profilo'] %></svg><span>Il mio profilo e la password<small><%= user.nome %> · <%= lib.RUOLI[user.ruolo] %></small></span><b aria-hidden="true">›</b></a>
 </nav>
+<% if (scelte) { %>
+<section class="scheda vedi-come-scheda">
+  <h2>Vedi come lo vedono gli altri</h2>
+  <p class="tenue">Per controllare cosa vede un allenatore o un genitore. Per tornare indietro c'è sempre il tasto in alto.</p>
+  <form method="post" action="/anteprima" class="modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="come" value="allenatore">
+    <label>Come allenatore di
+      <select name="squadra_id" required><% scelte.squadre.forEach((s) => { %><option value="<%= s.id %>"><%= s.nome %></option><% }) %></select>
+    </label>
+    <button class="btn btn-primario">Vedi come allenatore</button>
+  </form>
+  <form method="post" action="/anteprima" class="modulo">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="come" value="genitore">
+    <label>Come genitore di
+      <select name="giocatore_id" required><% scelte.giocatori.forEach((g) => { %><option value="<%= g.id %>"><%= g.cognome %> <%= g.nome %><%= g.squadra ? ' · ' + g.squadra : '' %></option><% }) %></select>
+    </label>
+    <button class="btn btn-primario">Vedi come genitore</button>
+  </form>
+</section>
+<% } %>
 <form method="post" action="/logout" class="esci-grande">
   <input type="hidden" name="_csrf" value="<%= csrf %>">
   <button class="btn btn-largo">Esci dal gestionale</button>

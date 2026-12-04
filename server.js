@@ -41,6 +41,9 @@ class SessioniSqlite extends session.Store {
 db.prepare('DELETE FROM sessioni WHERE scade < ?').run(Date.now());
 
 const { menu, haAltro, ICONE } = require('./src/menu');
+// Chi può usare l'anteprima "vedi come allenatore / genitore".
+const CHI_ANTEPRIMA = (process.env.CHI_ANTEPRIMA || 'andrea,nicholas').split(',').map((x) => x.trim()).filter(Boolean);
+
 const app = express();
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -75,6 +78,14 @@ app.use((req, res, next) => {
   req.user = req.session.utenteId
     ? db.prepare('SELECT id, username, nome, email, telefono, ruolo, cambio_password FROM utenti WHERE id = ?').get(req.session.utenteId)
     : null;
+
+  // Anteprima: alcuni amministratori possono guardare il gestionale come lo vede
+  // un allenatore (di una squadra) o un genitore (di un atleta). Vale solo per la loro sessione.
+  if (req.user) req.user.puoAnteprima = req.user.ruolo === 'admin' && CHI_ANTEPRIMA.includes(req.user.username);
+  if (req.user?.puoAnteprima && req.session.anteprima) {
+    const a = req.session.anteprima;
+    req.user = { ...req.user, ruolo: a.ruolo, anteprima: a };
+  }
 
   if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
   res.locals.user = req.user;
@@ -118,7 +129,27 @@ app.use((req, res, next) => {
 });
 
 // Sul telefono: le sezioni che non stanno nella barra in basso, il profilo e l'uscita.
-app.get('/altro', (req, res) => res.render('altro', { titolo: 'Altro' }));
+app.get('/altro', (req, res) => {
+  const scelte = req.user.puoAnteprima && !req.user.anteprima ? {
+    squadre: db.prepare('SELECT id, nome FROM squadre ORDER BY nome').all(),
+    giocatori: db.prepare(`SELECT g.id, g.cognome, g.nome, s.nome AS squadra FROM giocatori g
+                           LEFT JOIN squadre s ON s.id = g.squadra_id ORDER BY g.cognome, g.nome`).all(),
+  } : null;
+  res.render('altro', { titolo: 'Altro', scelte });
+});
+app.post('/anteprima', (req, res, next) => {
+  if (!req.user.puoAnteprima) return next(Object.assign(new Error('Accesso negato'), { status: 403 }));
+  if (req.body.come === 'allenatore') {
+    const sq = db.prepare('SELECT id, nome FROM squadre WHERE id = ?').get(Number(req.body.squadra_id));
+    if (sq) req.session.anteprima = { ruolo: 'allenatore', squadre: [sq.id], descrizione: `allenatore · ${sq.nome}` };
+  } else if (req.body.come === 'genitore') {
+    const g = db.prepare('SELECT id, nome, cognome FROM giocatori WHERE id = ?').get(Number(req.body.giocatore_id));
+    if (g) req.session.anteprima = { ruolo: 'genitore', figli: [g.id], descrizione: `genitore di ${g.nome} ${g.cognome}` };
+  } else {
+    delete req.session.anteprima;
+  }
+  res.redirect('/');
+});
 
 app.use(require('./src/routes/home'));
 app.use('/squadre', require('./src/routes/squadre'));
